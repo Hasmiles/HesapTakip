@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hesap Yapılacaklar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F5F7F8; --surface:#FFFFFF; --sunk:#EBEFF1; --line:#D5DDE1;
+  --fg:#14232B; --muted:#55666F; --accent:#0E7C6B; --accent-soft:#D7EFEA;
+  --crit:#C0362C; --crit-soft:#F8E1DE; --warn:#A86200; --warn-soft:#FBEBCF;
+  --ok:#1F7A3A; --ok-soft:#DCF0E1; --code-bg:#EEF2F3;
+  --f-display:"Sora","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F1719; --surface:#162125; --sunk:#1C2A2F; --line:#2A3B41;
+  --fg:#E4ECEE; --muted:#93A6AD; --accent:#3CC2A9; --accent-soft:#163A35;
+  --crit:#F0766B; --crit-soft:#3D1D1A; --warn:#F0B04A; --warn-soft:#3A2B12;
+  --ok:#5FCB7D; --ok-soft:#173222; --code-bg:#1B282C; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0F1719; --surface:#162125; --sunk:#1C2A2F; --line:#2A3B41;
+  --fg:#E4ECEE; --muted:#93A6AD; --accent:#3CC2A9; --accent-soft:#163A35;
+  --crit:#F0766B; --crit-soft:#3D1D1A; --warn:#F0B04A; --warn-soft:#3A2B12;
+  --ok:#5FCB7D; --ok-soft:#173222; --code-bg:#1B282C; color-scheme:dark;}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15.5px;line-height:1.6}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--code-bg);padding:.1em .38em;border-radius:4px;word-break:break-word}
+h1,h2,h3{font-family:var(--f-display);line-height:1.25;margin:0;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px}
+
+header{background:var(--surface);border-bottom:1px solid var(--line)}
+header .wrap{padding-block:36px 26px;display:grid;gap:12px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(1.7rem,4vw,2.3rem)}
+.lede{color:var(--muted);max-width:66ch}
+
+.sticky{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.sticky .wrap{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
+.prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);flex:1;min-width:220px}
+.bar{flex:1;height:7px;border-radius:99px;background:var(--sunk);overflow:hidden;max-width:300px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.toc{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.toc a{flex:none;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;padding:5px 10px;border-radius:6px}
+.toc a:hover{background:var(--sunk);color:var(--fg)}
+
+main .wrap{padding-block:8px 64px}
+section{padding-block:36px 6px;display:grid;gap:16px;scroll-margin-top:64px}
+.head{display:grid;gap:6px}
+.num{font-family:var(--f-mono);font-size:12px;color:var(--accent);letter-spacing:.06em}
+h2{font-size:1.45rem}
+.head p{color:var(--muted);max-width:68ch}
+
+.chip{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;vertical-align:middle}
+.chip.crit{background:var(--crit-soft);color:var(--crit)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.info{background:var(--accent-soft);color:var(--accent)}
+.chip.neutral{background:var(--sunk);color:var(--muted)}
+
+.notes{display:grid;gap:10px}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:13px 16px;display:grid;gap:4px}
+.note h3{font-size:.97rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.note p{font-size:14px;color:var(--muted)}
+
+.pkg{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pkg-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pkg-head h3{font-size:1.05rem}
+.pkg-count{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.items{display:grid}
+.item{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.item:last-child{border-bottom:0}
+.item:hover{background:var(--sunk)}
+.item input{grid-row:span 2;margin-top:4px;width:17px;height:17px;accent-color:var(--accent)}
+.item b{font-weight:600;font-size:14.5px}
+.item .d{font-size:13.5px;color:var(--muted);grid-column:2}
+.item .where{font-size:12px;color:var(--muted);grid-column:2;font-family:var(--f-mono)}
+.item:has(input:checked) b{text-decoration:line-through;color:var(--muted)}
+
+.qs{display:grid;gap:10px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:13px 16px;display:grid;gap:4px}
+.q h3{font-size:.97rem}
+.q p{font-size:14px;color:var(--muted)}
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;font-size:14px}
+footer .wrap{padding-block:20px 40px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+button{font:inherit;font-size:13px;background:var(--sunk);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Hesap · Çay ocağı uygulaması · 15 Kasım 2026</div>
+    <h1>Hesap uygulaması: yapılacaklar listesi</h1>
+    <p class="lede">"Canlıya Çıkış Planı"ndaki hesap bölümü, bugünkü kodla (<code>backend/</code> Laravel 13, <code>frontend/</code> Expo 57) tekrar karşılaştırıldı. Aşağıdaki maddeler önceliğe göre paketlere ayrıldı. 1. paket bitmeden uygulama internete açılmamalı. İşaretlediklerin bu tarayıcıda saklanır.</p>
+  </div>
+</header>
+
+<div class="sticky">
+  <div class="wrap">
+    <div class="prog"><span id="prog-txt">0 / 0</span><div class="bar"><i id="prog-bar"></i></div></div>
+    <nav class="toc" aria-label="Bölümler">
+      <a href="#durum">Durum</a>
+      <a href="#notlar">Notlar</a>
+      <a href="#p1">Paket 1</a>
+      <a href="#p2">Paket 2</a>
+      <a href="#p3">Paket 3</a>
+      <a href="#p4">Paket 4</a>
+      <a href="#p5">Paket 5</a>
+      <a href="#sorular">Sorular</a>
+    </nav>
+  </div>
+</div>
+
+<main>
+<div class="wrap">
+
+<section id="durum">
+  <div class="head">
+    <span class="num">DURUM · 15 KASIM 2026</span>
+    <h2>Yapılanlar ve kalanlar</h2>
+    <p>Paket 1–4 localde yapıldı. Kod <code>hesap-paketler</code> dalında: backend ana depoda, mobil uygulama <code>frontend/</code> deposunda. <code>main</code>/<code>master</code> dallarına dokunulmadı. Yapılan maddeler aşağıda işaretli geliyor.</p>
+  </div>
+  <div class="notes">
+    <div class="note"><h3><span class="chip ok">Bitti</span>Backend</h3><p>Giriş sistemi, tüm rotaların korunması, istek sınırı, iptal/arşiv, atomik bakiye, indirimli fiyat, aylık rapor (PDF/CSV), yedek ve bakiye kontrol komutları, Türkçe mesajlar. 23 test geçiyor (<code>php artisan test</code>).</p></div>
+    <div class="note"><h3><span class="chip ok">Bitti</span>Mobil</h3><p>Giriş + PIN, iptal, arşiv, sık satılanlar, tarih seçici, TL girişi, rapor ekranı, WhatsApp özeti, fatura bildirimi, bağlantı uyarısı. Android derlemesi (bundle) hatasız; cihazda denenmedi.</p></div>
+    <div class="note"><h3><span class="chip warn">Kısmen</span>İkonlar, uygulama ve paket adı</h3><p>Sekme ve başlık ikonları lucide oldu; ekran içindeki kategori emojileri (fatura türleri vb.) duruyor. Uygulama adı "Çay Ocağı Hesap" oldu; paket adı (<code>com.hasmiles.frontend</code>) canlı aşamasına bırakıldı.</p></div>
+    <div class="note"><h3><span class="chip neutral">Sona bırakıldı</span>Canlı ortam</h3><p>Canlı <code>.env</code>, domain ve <code>EXPO_PUBLIC_API_URL</code>, Cloudflare/TrustProxies, yedeklerin sunucu dışına kopyalanması, Paket 5.</p></div>
+  </div>
+  <div class="callout"><b>Senin yapman gerekenler (localde):</b><br>
+    1) Laragon'u aç, <code>backend</code>'de <code>php artisan migrate</code><br>
+    2) Kullanıcı oluştur: <code>php artisan hesap:user kullaniciadin --name="Adın"</code><br>
+    3) Eski kayıtlar UTC'de yazıldığı için bir kez: <code>php artisan hesap:backup</code>, sonra <code>php artisan hesap:shift-utc-to-istanbul --dry-run</code>, uygunsa <code>--dry-run</code> olmadan<br>
+    4) Bakiyeleri kontrol et: <code>php artisan hesap:recalc-balances</code><br>
+    5) Yeni native modüller eklendiği için dev client'ı yeniden derle: <code>eas build --profile development --platform android</code> (veya <code>npx expo run:android</code>)
+  </div>
+</section>
+
+<section id="notlar">
+  <div class="head">
+    <span class="num">00 · SON İNCELEME</span>
+    <h2>Plana göre neler değişti</h2>
+    <p>Plandaki tespitlerin çoğu hâlâ geçerli. Birkaç düzeltme ve planda olmayan yeni bulgular var.</p>
+  </div>
+  <div class="notes">
+    <div class="note"><h3><span class="chip neutral">Düzeltme</span>Endpoint sayısı 41 değil, 32</h3><p><code>routes/api.php</code> içinde 32 rota var. Hiçbiri korumalı değil, yani asıl sorun aynı.</p></div>
+    <div class="note"><h3><span class="chip ok">Zaten var</span>Sayısal klavye</h3><p>Tutar alanlarının hepsinde <code>keyboardType="decimal-pad"</code> var. Eksik olan TL formatı ve tarih seçici.</p></div>
+    <div class="note"><h3><span class="chip crit">Yeni</span>Hata mesajı kullanıcıya gidiyor</h3><p><code>DebtController</code> hata olunca <code>$e-&gt;getMessage()</code> değerini olduğu gibi döndürüyor. Canlıda SQL ve tablo bilgisi dışarı sızabilir.</p></div>
+    <div class="note"><h3><span class="chip warn">Yeni</span>Bakiye güncellemesi yarışa açık</h3><p><code>PaymentObserver</code> ve <code>DebtObserver</code> bakiyeyi okuyup, PHP'de toplayıp geri yazıyor. Aynı anda iki kayıt girilirse biri kaybolur. Tahsilat transaction içinde de değil.</p></div>
+    <div class="note"><h3><span class="chip warn">Yeni</span>Malzeme carisi silinince tüm geçmiş gidiyor</h3><p><code>MaterialController::destroy</code> hesabı siliyor, <code>cascade</code> yüzünden bütün alım ve ödeme hareketleri de siliniyor. Sorusuz geri dönüşü yok.</p></div>
+    <div class="note"><h3><span class="chip warn">Yeni</span>İndirim kodda sabit</h3><p>"İndirimli müşteri" için çay ve su fiyatı <code>DebtController</code> içinde ürün adına bakılarak 10 TL'ye sabitlenmiş. Ürün adı değişirse ya da fiyat değişirse indirim sessizce bozulur.</p></div>
+    <div class="note"><h3><span class="chip neutral">Yeni</span>Test yok, tema uyumsuz</h3><p>Sadece Laravel'in örnek testleri var. <code>app.json</code> içinde <code>userInterfaceStyle: "light"</code> yazıyor ama uygulama koyu temada.</p></div>
+  </div>
+</section>
+
+<section id="p1">
+  <div class="head">
+    <span class="num">01 · PAKET 1 · CANLIDAN ÖNCE ŞART</span>
+    <h2>Güvenlik ve canlıya hazırlık</h2>
+    <p>Bunlar yapılmadan API internete açılırsa adresi bulan herkes müşteri adlarını ve telefonlarını okuyabilir, kayıt silebilir.</p>
+  </div>
+  <div class="pkg"><div class="pkg-head"><h3>Backend</h3><span class="pkg-count" data-count="p1b"></span></div><div class="items" data-group="p1b">
+    <label class="item"><input type="checkbox" id="p1-login" data-done="1"><b>Giriş endpoint'leri: login, logout, me</b><span class="d">Sanctum zaten kurulu ve <code>personal_access_tokens</code> tablosu var. Kullanıcıyı seeder ya da artisan komutuyla oluştur, açık kayıt olmasın.</span><span class="where">backend/routes/api.php · yeni AuthController</span></label>
+    <label class="item"><input type="checkbox" id="p1-protect" data-done="1"><b>Tüm rotaları <code>auth:sanctum</code> grubuna al</b><span class="d">Login hariç 32 rotanın hepsi.</span><span class="where">backend/routes/api.php</span></label>
+    <label class="item"><input type="checkbox" id="p1-rate" data-done="1"><b>İstek sınırı</b><span class="d">Giriş için dakikada 5, genel API için dakikada 120.</span><span class="where">AppServiceProvider (RateLimiter) · routes/api.php</span></label>
+    <label class="item"><input type="checkbox" id="p1-leak" data-done="1"><b>Hata mesajı sızıntısını kapat</b><span class="d"><code>'error' =&gt; $e-&gt;getMessage()</code> kaldırılsın, hata loglansın, kullanıcıya genel bir Türkçe mesaj dönülsün.</span><span class="where">DebtController.php:93</span></label>
+    <label class="item"><input type="checkbox" id="p1-env"><b>Canlı <code>.env</code></b><span class="d"><code>APP_ENV=production</code>, <code>APP_DEBUG=false</code>, <code>APP_NAME</code>, <code>APP_URL=https://…</code>, <code>APP_LOCALE=tr</code>, <code>LOG_LEVEL=warning</code>. Root yerine ayrı DB kullanıcısı ve güçlü şifre. Canlıda yeni <code>APP_KEY</code>.</span><span class="where">backend/.env (git'e girmiyor, doğru)</span></label>
+    <label class="item"><input type="checkbox" id="p1-tz" data-done="1"><b>Saat dilimi <code>Europe/Istanbul</code></b><span class="d">Kasa ve "bugün" hesapları güne bağlı. Sunucu UTC'de çalışırsa gece 00:00-03:00 arası kayıtlar önceki güne düşer.</span><span class="where">backend/config/app.php</span></label>
+    <label class="item"><input type="checkbox" id="p1-proxy"><b>Cloudflare arkasında gerçek IP</b><span class="d">TrustProxies ayarı yapılmazsa istek sınırı tüm kullanıcıları tek kişi sanar.</span><span class="where">backend/bootstrap/app.php · withMiddleware</span></label>
+  </div></div>
+
+  <div class="pkg"><div class="pkg-head"><h3>Mobil uygulama</h3><span class="pkg-count" data-count="p1f"></span></div><div class="items" data-group="p1f">
+    <label class="item"><input type="checkbox" id="p1-loginscr" data-done="1"><b>Giriş ekranı ve 4 haneli PIN ile hızlı açılış</b><span class="d">İlk girişte kullanıcı adı ve şifre sorulur, sonraki açılışlarda yalnızca PIN.</span><span class="where">yeni LoginScreen.js · App.js</span></label>
+    <label class="item"><input type="checkbox" id="p1-secure" data-done="1"><b>Token'ı <code>expo-secure-store</code> ile sakla</b><span class="d">axios interceptor'ı her isteğe <code>Authorization: Bearer</code> eklesin. 401 dönerse giriş ekranına yönlendirsin.</span><span class="where">frontend/src/services/api.js</span></label>
+    <label class="item"><input type="checkbox" id="p1-url"><b>API adresini <code>EXPO_PUBLIC_API_URL</code> ile ver</b><span class="d">Metro, emülatör ve <code>192.168.1.112</code> tahminleri sadece geliştirmede kalsın. APK'da <code>https://</code> adres kullanılsın.</span><span class="where">frontend/src/services/api.js · eas.json env</span></label>
+    <label class="item"><input type="checkbox" id="p1-log" data-done="1"><b>Konsol loglarını geliştirmeye sınırla</b><span class="d">API adresi ve hata detayları yalnızca <code>__DEV__</code> iken yazılsın.</span><span class="where">frontend/src/services/api.js</span></label>
+    <label class="item"><input type="checkbox" id="p1-name"><b>Uygulama adı, paket adı ve ikon</b><span class="d"><code>name: "frontend"</code> ve <code>com.hasmiles.frontend</code> değişsin. Paket adı Play'e bir kez yüklendikten sonra değiştirilemez. <code>userInterfaceStyle</code> da <code>"dark"</code> olsun.</span><span class="where">frontend/app.json · assets/</span></label>
+  </div></div>
+</section>
+
+<section id="p2">
+  <div class="head">
+    <span class="num">02 · PAKET 2 · VERİ DOĞRULUĞU</span>
+    <h2>Bakiyeler her zaman doğru olsun</h2>
+    <p>Para tutulan bir uygulamada en önemli konu bakiye doğruluğu. Yanlış girilen kaydın düzeltilebilmesi de günlük kullanım için şart.</p>
+  </div>
+  <div class="pkg"><div class="pkg-head"><h3>Hesap ve bakiye</h3><span class="pkg-count" data-count="p2"></span></div><div class="items" data-group="p2">
+    <label class="item"><input type="checkbox" id="p2-atomic" data-done="1"><b>Bakiyeyi atomik güncelle</b><span class="d">Observer'larda <code>$customer-&gt;balance -= …; save()</code> yerine <code>increment()</code> / <code>decrement()</code> kullan. Malzeme carisi observer'ı da aynı.</span><span class="where">app/Observers/*.php</span></label>
+    <label class="item"><input type="checkbox" id="p2-tx" data-done="1"><b>Tahsilatı <code>DB::transaction</code> içine al</b><span class="where">PaymentController.php · MaterialController::addTransaction</span></label>
+    <label class="item"><input type="checkbox" id="p2-void" data-done="1"><b>Adisyon ve tahsilat için "iptal et"</b><span class="d">Kayıt silinmesin. <code>cancelled_at</code> ve <code>cancel_reason</code> yazılsın, bakiye geri alınsın, iptal geçmişte üstü çizili görünsün.</span><span class="where">yeni migration · DebtController · PaymentController · CustomerDetailScreen</span></label>
+    <label class="item"><input type="checkbox" id="p2-recalc" data-done="1"><b><code>php artisan hesap:recalc-balances</code> komutu</b><span class="d">Bakiyeyi adisyon ve tahsilatlardan yeniden hesaplar, farkları raporlar. Malzeme carileri de dahil.</span><span class="where">routes/console.php veya app/Console/Commands</span></label>
+    <label class="item"><input type="checkbox" id="p2-archive" data-done="1"><b>Müşteri arşivleme</b><span class="d">Şu an müşteri silinemiyor, bu iyi. Silmek yerine arşivleme eklensin, arşivdekiler listede gizlensin.</span><span class="where">customers tablosu · CustomerController · CustomerListScreen</span></label>
+    <label class="item"><input type="checkbox" id="p2-material" data-done="1"><b>Malzeme carisi silmeyi güvenli yap</b><span class="d">Hareketi olan hesap silinmesin, arşivlensin. Ya da soft delete kullanılsın.</span><span class="where">MaterialController::destroy</span></label>
+    <label class="item"><input type="checkbox" id="p2-discount" data-done="1"><b>İndirimi koddan çıkar</b><span class="d">Ürüne <code>discount_price</code> alanı eklensin. İndirimli müşteri için o fiyat kullanılsın, ürün adıyla karşılaştırma kalksın.</span><span class="where">DebtController.php:50-55 · products migration · ProductListScreen</span></label>
+    <label class="item"><input type="checkbox" id="p2-tests" data-done="1"><b>Temel testler</b><span class="d">Adisyon, tahsilat, iptal ve yeniden hesaplama sonrasında bakiye doğru mu? Yetkisiz istek 401 dönüyor mu?</span><span class="where">backend/tests/Feature</span></label>
+  </div></div>
+</section>
+
+<section id="p3">
+  <div class="head">
+    <span class="num">03 · PAKET 3 · GÜNLÜK KULLANIM</span>
+    <h2>Çay ocağında hızlı kullanım</h2>
+  </div>
+  <div class="pkg"><div class="pkg-head"><h3>Arayüz</h3><span class="pkg-count" data-count="p3"></span></div><div class="items" data-group="p3">
+    <label class="item"><input type="checkbox" id="p3-fav" data-done="1"><b>Sık satılan ürünler en üstte</b><span class="d">Adisyonda tek dokunuşla "+1 çay".</span><span class="where">AddDebtScreen.js · products sıralama</span></label>
+    <label class="item"><input type="checkbox" id="p3-date" data-done="1"><b>Tarih seçici</b><span class="d">Fatura ve genel ödeme tarihleri şu an <code>YYYY-AA-GG</code> diye elle yazılıyor.</span><span class="where">LiabilitiesScreen.js:561, 667</span></label>
+    <label class="item"><input type="checkbox" id="p3-tl" data-done="1"><b>TL formatı</b><span class="d">Girişte virgül ile ondalık (<code>12,50</code>) kabul edilsin, gösterimde <code>₺1.240,00</code> biçimi tek bir yardımcı fonksiyondan gelsin.</span><span class="where">frontend/src/constants veya yeni utils/format.js</span></label>
+    <label class="item"><input type="checkbox" id="p3-icons"><b>Emoji yerine ikon seti</b><span class="d">Sekme ve liste ikonları için <code>lucide-react-native</code>.</span><span class="where">App.js · ekranlar</span></label>
+    <label class="item"><input type="checkbox" id="p3-offline" data-done="1"><b>Bağlantı yoksa anlaşılır uyarı</b><span class="d">İnternet kesildiğinde konsola yazılan mesaj yerine ekranda "Bağlantı yok, tekrar dene" gösterilsin.</span><span class="where">api.js interceptor · ekranlar</span></label>
+    <label class="item"><input type="checkbox" id="p3-tr" data-done="1"><b>Backend mesajlarını Türkçeleştir</b><span class="d"><code>'Customer not found'</code> gibi İngilizce mesajlar ve Laravel doğrulama mesajları (<code>lang/tr</code>).</span><span class="where">Controllers · lang/tr</span></label>
+  </div></div>
+</section>
+
+<section id="p4">
+  <div class="head">
+    <span class="num">04 · PAKET 4 · RAPOR VE YEDEK</span>
+    <h2>Rapor, iletişim, yedek</h2>
+  </div>
+  <div class="pkg"><div class="pkg-head"><h3>İşletme</h3><span class="pkg-count" data-count="p4"></span></div><div class="items" data-group="p4">
+    <label class="item"><input type="checkbox" id="p4-backup"><b>Günlük otomatik veritabanı yedeği</b><span class="d">Sunucu dışına (ör. S3/R2) kopyalansın ve geri yükleme bir kez denensin. Canlıya çıkar çıkmaz kurulmalı.</span><span class="where">sunucu cron · spatie/laravel-backup</span></label>
+    <label class="item"><input type="checkbox" id="p4-report" data-done="1"><b>Aylık rapor: PDF ve Excel</b><span class="d">Gelir, gider, en çok satan ürünler, en çok borcu olanlar. Muhasebeciye verilecek çıktı.</span><span class="where">yeni ReportController · DashboardScreen</span></label>
+    <label class="item"><input type="checkbox" id="p4-wa" data-done="1"><b>WhatsApp ile borç özeti</b><span class="d">Uygulama hazır mesajla WhatsApp'ı açar, otomatik gönderim yapmaz.</span><span class="where">CustomerDetailScreen.js</span></label>
+    <label class="item"><input type="checkbox" id="p4-notify" data-done="1"><b>Fatura son ödeme bildirimi</b><span class="d">Son ödemeye 3 gün ve 1 gün kala yerel bildirim.</span><span class="where">expo-notifications · LiabilitiesScreen</span></label>
+  </div></div>
+</section>
+
+<section id="p5">
+  <div class="head">
+    <span class="num">05 · PAKET 5 · İSTEĞE BAĞLI</span>
+    <h2>Çoklu işletme</h2>
+    <p>Uygulamayı başka çay ocaklarına da vereceksen. Karar ne kadar erken verilirse <code>shop_id</code> eklemek o kadar kolay olur.</p>
+  </div>
+  <div class="pkg"><div class="pkg-head"><h3>SaaS</h3><span class="pkg-count" data-count="p5"></span></div><div class="items" data-group="p5">
+    <label class="item"><input type="checkbox" id="p5-shop"><b>Her tabloya <code>shop_id</code> ve global scope</b><span class="where">12 iş tablosu</span></label>
+    <label class="item"><input type="checkbox" id="p5-roles"><b>Roller: işletme sahibi ve garson</b><span class="d">Garson adisyon yazar, kasayı ve raporları göremez.</span></label>
+    <label class="item"><input type="checkbox" id="p5-admin"><b>Admin panelden işletme açma, kapatma, abonelik</b></label>
+    <label class="item"><input type="checkbox" id="p5-legal"><b>KVKK: veri işleyen sözleşmesi</b><span class="d">Bu durumda başkasının müşterilerinin verisini işlemiş olursun.</span></label>
+  </div></div>
+</section>
+
+<section id="sorular">
+  <div class="head">
+    <span class="num">06 · KARAR BEKLEYENLER</span>
+    <h2>Senden cevap bekleyen sorular</h2>
+  </div>
+  <div class="qs">
+    <div class="q"><h3>Tek işletme mi, çoklu işletme mi?</h3><p>Çoklu işletme düşünülüyorsa Paket 5'in ilk maddesi Paket 1 ile birlikte yapılmalı.</p></div>
+    <div class="q"><h3>Uygulamanın adı ve paket adı ne olacak?</h3><p>Ör. "Çay Ocağı Hesap" ve <code>com.domainin.hesap</code>. Paket adı Play Store'a yüklendikten sonra değiştirilemez.</p></div>
+    <div class="q"><h3>API hangi adreste çalışacak?</h3><p>Ör. <code>hesap-api.domain.com</code>. APK derlemesine bu adres girecek.</p></div>
+    <div class="q"><h3>Kimler kullanacak?</h3><p>Sadece sen mi, yoksa çalışan da mı? Tek kullanıcıysa rol sistemi şimdilik gereksiz.</p></div>
+  </div>
+  <div class="callout">Sunucu, SSL, Cloudflare, KVKK metinleri ve admin panel ayrıntıları "Canlıya Çıkış Planı"nda duruyor. Bu sayfa yalnızca hesap uygulamasının koduyla ilgili maddeleri içeriyor.</div>
+</section>
+
+</div>
+</main>
+
+<footer><div class="wrap"><span>Kaynak: backend/ ve frontend/ kodu, 15.11.2026 incelemesi</span><button type="button" id="reset">İşaretleri ilk haline döndür</button></div></footer>
+
+<script>
+(function(){
+  var KEY='hesap-todo-v2', state={};
+  try{ state=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ state={}; }
+  var boxes=[].slice.call(document.querySelectorAll('.item input[type=checkbox]'));
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+  function update(){
+    var done=boxes.filter(function(b){return b.checked;}).length;
+    document.getElementById('prog-txt').textContent=done+' / '+boxes.length+' tamam';
+    document.getElementById('prog-bar').style.width=(boxes.length?done/boxes.length*100:0)+'%';
+    document.querySelectorAll('[data-count]').forEach(function(el){
+      var g=document.querySelector('[data-group="'+el.dataset.count+'"]');
+      var ins=g?g.querySelectorAll('input'):[];
+      var d=[].filter.call(ins,function(i){return i.checked;}).length;
+      el.textContent=d+' / '+ins.length;
+    });
+  }
+  boxes.forEach(function(b){
+    b.checked = (b.id in state) ? !!state[b.id] : b.dataset.done === '1';
+    b.addEventListener('change',function(){ state[b.id]=b.checked; save(); update(); });
+  });
+  document.getElementById('reset').addEventListener('click',function(){
+    if(!confirm('İşaretler ilk haline (yapılanlar işaretli) dönsün mü?')) return;
+    state={}; save(); boxes.forEach(function(b){b.checked=b.dataset.done==='1';}); update();
+  });
+  update();
+})();
+</script>
+</body>
+</html>
