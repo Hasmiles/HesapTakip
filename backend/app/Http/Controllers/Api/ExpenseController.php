@@ -58,11 +58,11 @@ class ExpenseController extends Controller
         $expense = Expense::find($id);
 
         if (!$expense) {
-            return response()->json(['message' => 'Expense not found'], 404);
+            return response()->json(['message' => 'Gider bulunamadı.'], 404);
         }
 
         $expense->delete();
 
-        return response()->json(['message' => 'Expense deleted successfully']);
+        return response()->json(['message' => 'Gider silindi.']);
     }
 }

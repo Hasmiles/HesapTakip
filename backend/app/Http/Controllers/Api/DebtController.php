@@ -7,91 +7,113 @@ use App\Models\Customer;
 use App\Models\Debt;
 use App\Models\DebtItem;
 use App\Models\Product;
-use Illuminate\Http\Request;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class DebtController extends Controller
 {
     /**
-     * Store a newly created debt (Adisyon) in storage.
+     * Müşteriye adisyon yazar. Her satır o anki fiyatla saklanır.
      */
     public function store(Request $request, $customerId): JsonResponse
     {
         $customer = Customer::find($customerId);
 
-        if (!$customer) {
-            return response()->json(['message' => 'Customer not found'], 404);
+        if (! $customer) {
+            return response()->json(['message' => 'Müşteri bulunamadı.'], 404);
         }
 
         $validated = $request->validate([
             'items' => 'required|array|min:1',
             'items.*.product_id' => 'required|exists:products,id',
-            'items.*.quantity' => 'required|integer|min:1',
+            'items.*.quantity' => 'required|integer|min:1|max:1000',
             'description' => 'nullable|string|max:255',
             'date' => 'nullable|date',
         ]);
 
         $date = isset($validated['date']) ? Carbon::parse($validated['date']) : Carbon::now();
 
-        try {
-            $debt = DB::transaction(function () use ($customer, $validated, $date) {
-                // First calculate total amount and verify products
-                $totalAmount = 0;
-                $itemsData = [];
+        $debt = DB::transaction(function () use ($customer, $validated, $date) {
+            $totalAmount = 0.0;
+            $itemsData = [];
 
-                foreach ($validated['items'] as $item) {
-                    $product = Product::findOrFail($item['product_id']);
-                    
-                    $priceAtTime = (float) $product->price;
+            foreach ($validated['items'] as $item) {
+                $product = Product::findOrFail($item['product_id']);
+                $priceAtTime = $this->priceFor($product, $customer);
+                $quantity = (int) $item['quantity'];
+                $totalPrice = round($priceAtTime * $quantity, 2);
 
-                    // Special customer pricing: 10 TL for Çay and Su
-                    if ($customer->has_discount) {
-                        $productNameLower = mb_strtolower(trim($product->name), 'UTF-8');
-                        if ($productNameLower === 'çay' || $productNameLower === 'cay' || $productNameLower === 'su') {
-                            $priceAtTime = 10.00;
-                        }
-                    }
+                $totalAmount += $totalPrice;
+                $itemsData[] = [
+                    'product_id' => $product->id,
+                    'quantity' => $quantity,
+                    'price_at_time' => $priceAtTime,
+                    'total_price' => $totalPrice,
+                ];
+            }
 
-                    $quantity = (int) $item['quantity'];
-                    $totalPrice = $priceAtTime * $quantity;
+            $debt = Debt::create([
+                'customer_id' => $customer->id,
+                'total_amount' => round($totalAmount, 2),
+                'description' => $validated['description'] ?? null,
+                'date' => $date,
+            ]);
 
-                    $totalAmount += $totalPrice;
+            foreach ($itemsData as $itemData) {
+                $debt->items()->create($itemData);
+            }
 
-                    $itemsData[] = [
-                        'product_id' => $product->id,
-                        'quantity' => $quantity,
-                        'price_at_time' => $priceAtTime,
-                        'total_price' => $totalPrice,
-                    ];
-                }
+            return $debt;
+        });
 
-                // Create Debt record
-                $debt = Debt::create([
-                    'customer_id' => $customer->id,
-                    'total_amount' => $totalAmount,
-                    'description' => $validated['description'] ?? null,
-                    'date' => $date,
-                ]);
+        return response()->json($debt->load('items.product'), 201);
+    }
 
-                // Create Debt Items
-                foreach ($itemsData as $itemData) {
-                    $itemData['debt_id'] = $debt->id;
-                    DebtItem::create($itemData);
-                }
+    /**
+     * Adisyonu iptal eder. Kayıt silinmez; bakiye observer üzerinden geri alınır.
+     */
+    public function cancel(Request $request, $customerId, $debtId): JsonResponse
+    {
+        $validated = $request->validate([
+            'reason' => 'nullable|string|max:255',
+        ]);
 
-                return $debt;
-            });
+        $debt = Debt::withCancelled()
+            ->where('customer_id', $customerId)
+            ->find($debtId);
 
-            // Return loaded debt
-            return response()->json($debt->load('items.product'), 201);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'message' => 'Failed to create debt transaction',
-                'error' => $e->getMessage()
-            ], 500);
+        if (! $debt) {
+            return response()->json(['message' => 'Adisyon bulunamadı.'], 404);
         }
+
+        if ($debt->isCancelled()) {
+            return response()->json(['message' => 'Bu adisyon zaten iptal edilmiş.'], 422);
+        }
+
+        DB::transaction(function () use ($debt, $validated) {
+            $debt->update([
+                'cancelled_at' => Carbon::now(),
+                'cancel_reason' => $validated['reason'] ?? null,
+            ]);
+        });
+
+        return response()->json([
+            'message' => 'Adisyon iptal edildi.',
+            'customer' => Customer::find($customerId),
+        ]);
+    }
+
+    /**
+     * İndirimli müşteriye, ürünün indirimli fiyatı tanımlıysa o fiyat uygulanır.
+     */
+    private function priceFor(Product $product, Customer $customer): float
+    {
+        if ($customer->has_discount && $product->discount_price !== null) {
+            return (float) $product->discount_price;
+        }
+
+        return (float) $product->price;
     }
 }

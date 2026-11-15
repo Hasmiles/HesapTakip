@@ -19,8 +19,8 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // 1. Create Products
-        $cay = Product::create(['name' => 'Çay', 'price' => 15.00]);
-        $su = Product::create(['name' => 'Su', 'price' => 15.00]);
+        $cay = Product::create(['name' => 'Çay', 'price' => 15.00, 'discount_price' => 10.00]);
+        $su = Product::create(['name' => 'Su', 'price' => 15.00, 'discount_price' => 10.00]);
         $tost = Product::create(['name' => 'Tost', 'price' => 60.00]);
         $ayran = Product::create(['name' => 'Ayran', 'price' => 20.00]);
         $soda = Product::create(['name' => 'Soda', 'price' => 15.00]);

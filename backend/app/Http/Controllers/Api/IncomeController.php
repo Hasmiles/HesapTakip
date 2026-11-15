@@ -57,11 +57,11 @@ class IncomeController extends Controller
         $income = Income::find($id);
 
         if (!$income) {
-            return response()->json(['message' => 'Income record not found'], 404);
+            return response()->json(['message' => 'Gelir kaydı bulunamadı.'], 404);
         }
 
         $income->delete();
 
-        return response()->json(['message' => 'Income record deleted successfully']);
+        return response()->json(['message' => 'Gelir kaydı silindi.']);
     }
 }

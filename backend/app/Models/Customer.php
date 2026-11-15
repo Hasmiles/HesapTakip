@@ -16,11 +16,13 @@ class Customer extends Model
         'email',
         'balance',
         'has_discount',
+        'archived_at',
     ];
 
     protected $casts = [
         'has_discount' => 'boolean',
         'balance' => 'decimal:2',
+        'archived_at' => 'datetime',
     ];
 
     /**
