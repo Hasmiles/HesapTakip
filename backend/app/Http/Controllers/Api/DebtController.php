@@ -80,24 +80,33 @@ class DebtController extends Controller
             'reason' => 'nullable|string|max:255',
         ]);
 
-        $debt = Debt::withCancelled()
-            ->where('customer_id', $customerId)
-            ->find($debtId);
+        // Satır kilitlenir: aynı kayıt aynı anda iki kez iptal edilirse
+        // bakiye iki kez geri alınmasın.
+        $error = DB::transaction(function () use ($customerId, $debtId, $validated) {
+            $debt = Debt::withCancelled()
+                ->where('customer_id', $customerId)
+                ->lockForUpdate()
+                ->find($debtId);
 
-        if (! $debt) {
-            return response()->json(['message' => 'Adisyon bulunamadı.'], 404);
-        }
+            if (! $debt) {
+                return response()->json(['message' => 'Adisyon bulunamadı.'], 404);
+            }
 
-        if ($debt->isCancelled()) {
-            return response()->json(['message' => 'Bu adisyon zaten iptal edilmiş.'], 422);
-        }
+            if ($debt->isCancelled()) {
+                return response()->json(['message' => 'Bu adisyon zaten iptal edilmiş.'], 422);
+            }
 
-        DB::transaction(function () use ($debt, $validated) {
             $debt->update([
                 'cancelled_at' => Carbon::now(),
                 'cancel_reason' => $validated['reason'] ?? null,
             ]);
+
+            return null;
         });
+
+        if ($error) {
+            return $error;
+        }
 
         return response()->json([
             'message' => 'Adisyon iptal edildi.',

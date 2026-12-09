@@ -25,7 +25,7 @@ class ProductController extends Controller
         }
 
         if ($request->filled('search')) {
-            $query->where('products.name', 'like', '%' . $request->input('search') . '%');
+            $query->where('products.name', 'like', '%' . mb_substr((string) $request->input('search'), 0, 100) . '%');
         }
 
         $usage = DB::table('debt_items')
@@ -53,8 +53,8 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:products,name',
-            'price' => 'required|numeric|min:0',
-            'discount_price' => 'nullable|numeric|min:0',
+            'price' => 'required|numeric|min:0|max:1000000',
+            'discount_price' => 'nullable|numeric|min:0|max:1000000',
         ]);
 
         $product = Product::create([
@@ -77,8 +77,8 @@ class ProductController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:products,name,' . $product->id,
-            'price' => 'required|numeric|min:0',
-            'discount_price' => 'sometimes|nullable|numeric|min:0',
+            'price' => 'required|numeric|min:0|max:1000000',
+            'discount_price' => 'sometimes|nullable|numeric|min:0|max:1000000',
             'is_active' => 'sometimes|boolean',
         ]);
 

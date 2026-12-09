@@ -2,6 +2,5 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Bu sunucu sadece API. Kök adres framework sayfası göstermesin.
+Route::get('/', fn () => response()->json(['name' => config('app.name'), 'status' => 'ok']));

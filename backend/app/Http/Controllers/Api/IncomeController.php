@@ -15,9 +15,11 @@ class IncomeController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $request->validate(['date' => 'nullable|date']);
+
         $query = Income::query();
 
-        if ($request->has('date')) {
+        if ($request->filled('date')) {
             $date = Carbon::parse($request->input('date'));
             $query->whereBetween('date', [$date->copy()->startOfDay(), $date->copy()->endOfDay()]);
         }
@@ -33,7 +35,7 @@ class IncomeController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'amount' => 'required|numeric|min:0.01',
+            'amount' => 'required|numeric|min:0.01|max:1000000',
             'description' => 'required|string|max:255',
             'date' => 'nullable|date',
         ]);

@@ -79,7 +79,7 @@ class MaterialController extends Controller
 
         $validated = $request->validate([
             'type' => 'required|string|in:purchase,payment',
-            'amount' => 'required|numeric|min:0.01',
+            'amount' => 'required|numeric|min:0.01|max:1000000',
             'description' => 'nullable|string|max:255',
             'date' => 'nullable|date',
         ]);

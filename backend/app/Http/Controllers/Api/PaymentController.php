@@ -52,24 +52,33 @@ class PaymentController extends Controller
             'reason' => 'nullable|string|max:255',
         ]);
 
-        $payment = Payment::withCancelled()
-            ->where('customer_id', $customerId)
-            ->find($paymentId);
+        // Satır kilitlenir: aynı kayıt aynı anda iki kez iptal edilirse
+        // bakiye iki kez geri alınmasın.
+        $error = DB::transaction(function () use ($customerId, $paymentId, $validated) {
+            $payment = Payment::withCancelled()
+                ->where('customer_id', $customerId)
+                ->lockForUpdate()
+                ->find($paymentId);
 
-        if (! $payment) {
-            return response()->json(['message' => 'Tahsilat bulunamadı.'], 404);
-        }
+            if (! $payment) {
+                return response()->json(['message' => 'Tahsilat bulunamadı.'], 404);
+            }
 
-        if ($payment->isCancelled()) {
-            return response()->json(['message' => 'Bu tahsilat zaten iptal edilmiş.'], 422);
-        }
+            if ($payment->isCancelled()) {
+                return response()->json(['message' => 'Bu tahsilat zaten iptal edilmiş.'], 422);
+            }
 
-        DB::transaction(function () use ($payment, $validated) {
             $payment->update([
                 'cancelled_at' => Carbon::now(),
                 'cancel_reason' => $validated['reason'] ?? null,
             ]);
+
+            return null;
         });
+
+        if ($error) {
+            return $error;
+        }
 
         return response()->json([
             'message' => 'Tahsilat iptal edildi.',

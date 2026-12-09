@@ -34,7 +34,7 @@ class GeneralPaymentController extends Controller
         $validated = $request->validate([
             'type' => 'required|string|in:kira,vergi,muhasebe,diger',
             'title' => 'required|string|max:255',
-            'amount' => 'required|numeric|min:0.01',
+            'amount' => 'required|numeric|min:0.01|max:1000000',
             'paid_at' => 'required|date',
             'description' => 'nullable|string|max:500',
         ]);

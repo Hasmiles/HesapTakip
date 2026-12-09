@@ -10,7 +10,7 @@ use Symfony\Component\Process\Process;
  * MySQL veritabanını mysqldump ile yedekler, gzip'ler ve son N yedeği tutar.
  *
  * Yedekler `storage/app/backups` altına yazılır. Canlıya çıkarken bu klasörün
- * sunucu dışına (S3, R2 vb.) kopyalanması ayrıca ayarlanacak.
+ * sunucu dışına kopyası için Coolify'ın veritabanı yedeği (S3/R2) kullanılır, bkz. DEPLOY.md.
  *
  * Ayarlar (.env):
  *   BACKUP_MYSQLDUMP_PATH  mysqldump'ın tam yolu (PATH'te değilse)
@@ -45,6 +45,8 @@ class BackupDatabaseCommand extends Command
             '--user=' . $db['username'],
             '--single-transaction',
             '--quick',
+            // Ayrı (root olmayan) DB kullanıcısında PROCESS yetkisi yok; bu olmadan dump hata verir.
+            '--no-tablespaces',
             '--routines',
             '--default-character-set=utf8mb4',
             '--result-file=' . $file,

@@ -7,23 +7,43 @@ use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DebtController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\GeneralPaymentController;
+use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\IncomeController;
 use App\Http\Controllers\Api\MaterialController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\SafeController;
+use App\Http\Controllers\Internal\Admin\AdminStatsController;
+use App\Http\Controllers\Internal\Admin\AdminSystemController;
+use App\Http\Middleware\VerifyAdminSignature;
+use App\Support\Features;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Herkese açık rotalar: sadece giriş ve imzalı rapor indirme.
+| Merkezi admin paneli (HMAC imzalı istekler, bkz. VerifyAdminSignature).
+*/
+Route::prefix('internal/admin')->middleware([VerifyAdminSignature::class])->group(function () {
+    Route::get('/health', [AdminSystemController::class, 'health']);
+    Route::get('/guard', [AdminSystemController::class, 'guard']);
+    Route::post('/guard', [AdminSystemController::class, 'syncGuard']);
+    Route::get('/stats', AdminStatsController::class);
+});
+
+/*
+| Herkese açık rotalar: giriş, sağlık, özellik anahtarları ve imzalı rapor indirme.
 */
 Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
+
+Route::middleware('throttle:api')->group(function () {
+    Route::get('health', HealthController::class);
+    Route::get('features', fn () => response()->json(Features::public()));
+});
 
 // Telefon raporu tarayıcıda açar; tarayıcı token taşımadığı için bu rota
 // token yerine 10 dakikalık imzalı bağlantıyla korunur (bkz. reports/monthly/link).
 Route::get('reports/monthly/download', [ReportController::class, 'download'])
-    ->middleware(['signed', 'throttle:api'])
+    ->middleware(['signed', 'throttle:api', 'feature:reports'])
     ->name('reports.monthly.download');
 
 /*
@@ -48,9 +68,9 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
 
     // Adisyon ve tahsilat (iptal edilir, silinmez)
     Route::post('customers/{id}/debts', [DebtController::class, 'store']);
-    Route::post('customers/{id}/debts/{debt}/cancel', [DebtController::class, 'cancel']);
+    Route::post('customers/{id}/debts/{debt}/cancel', [DebtController::class, 'cancel'])->middleware('feature:cancellations');
     Route::post('customers/{id}/payments', [PaymentController::class, 'store']);
-    Route::post('customers/{id}/payments/{payment}/cancel', [PaymentController::class, 'cancel']);
+    Route::post('customers/{id}/payments/{payment}/cancel', [PaymentController::class, 'cancel'])->middleware('feature:cancellations');
 
     // Ürünler
     Route::get('products', [ProductController::class, 'index']);
@@ -82,7 +102,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::get('materials', [MaterialController::class, 'index']);
     Route::post('materials', [MaterialController::class, 'store']);
     Route::get('materials/{id}/history', [MaterialController::class, 'history']);
-    Route::post('materials/{id}/transactions', [MaterialController::class, 'addTransaction']);
+    Route::post('materials/{id}/transactions', [MaterialController::class, 'addTransaction'])->middleware('feature:material_transactions');
     Route::delete('materials/{id}', [MaterialController::class, 'destroy']);
     Route::post('materials/{id}/unarchive', [MaterialController::class, 'unarchive']);
 
@@ -92,6 +112,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::delete('general-payments/{id}', [GeneralPaymentController::class, 'destroy']);
 
     // Raporlar
-    Route::get('reports/monthly', [ReportController::class, 'monthly']);
-    Route::get('reports/monthly/link', [ReportController::class, 'link']);
+    Route::middleware('feature:reports')->group(function () {
+        Route::get('reports/monthly', [ReportController::class, 'monthly']);
+        Route::get('reports/monthly/link', [ReportController::class, 'link']);
+    });
 });
