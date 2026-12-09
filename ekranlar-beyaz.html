@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hesap Beyaz Tasarım</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#ECECE8; --surface:#FAFAF8; --line:#D9D9D4; --fg:#1B1B19; --muted:#63635E; --sunk:#E3E3DE;
+  --f-body:"Inter","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  /* Önerilen uygulama renkleri */
+  --w-bg:#FFFFFF; --w-group:#F3F3F1; --w-fg:#1A1A1A; --w-mut:#74746F; --w-line:#E4E4E0;
+  --w-ink:#1A1A1A; --w-red:#B42318; --w-green:#1E7B45; --w-field:#F3F3F1;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141414; --surface:#1C1C1B; --line:#2E2E2C; --fg:#E8E8E4; --muted:#9A9A94; --sunk:#262624; color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#141414; --surface:#1C1C1B; --line:#2E2E2C; --fg:#E8E8E4; --muted:#9A9A94; --sunk:#262624; color-scheme:dark;}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
+code{font-family:var(--f-mono);font-size:.85em;background:var(--sunk);padding:.1em .35em;border-radius:4px}
+h1,h2{margin:0;line-height:1.25;letter-spacing:-.01em}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--surface);border-bottom:1px solid var(--line)}
+header .wrap{padding-block:34px 24px;display:grid;gap:10px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(1.6rem,3.6vw,2.1rem);font-weight:700}
+.lede{color:var(--muted);max-width:74ch}
+.changes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px 24px;margin-top:6px;font-size:14px;max-width:1000px}
+.changes div{border-left:2px solid var(--line);padding-left:10px}
+.changes b{display:block;font-weight:600}
+.changes span{color:var(--muted)}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+nav.toc a{flex:none;font-size:13.5px;font-weight:500;color:var(--muted);text-decoration:none;padding:6px 11px;border-radius:6px}
+nav.toc a:hover{background:var(--sunk);color:var(--fg)}
+section{padding-block:34px 6px;scroll-margin-top:52px}
+.sec-head{display:grid;gap:4px;margin-bottom:20px}
+.num{font-family:var(--f-mono);font-size:12px;color:var(--muted);letter-spacing:.06em}
+h2{font-size:1.35rem;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(286px,1fr));gap:28px 20px;justify-items:center}
+figure{margin:0;width:286px;display:grid;gap:10px;align-content:start}
+figcaption{font-size:13.5px;color:var(--muted)}
+figcaption b{color:var(--fg);font-weight:600}
+footer .wrap{padding-block:26px 40px;border-top:1px solid var(--line);margin-top:28px;color:var(--muted);font-size:13px}
+a:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+
+/* ---------------- Telefon (beyaz tasarım) ---------------- */
+.phone{width:286px;height:600px;background:var(--w-bg);border:8px solid #161616;border-radius:34px;overflow:hidden;position:relative;display:flex;flex-direction:column;color:var(--w-fg);font-family:"Inter",-apple-system,"Segoe UI",Roboto,sans-serif;font-size:12.5px;line-height:1.35;box-shadow:0 10px 26px rgba(0,0,0,.16);font-variant-numeric:tabular-nums}
+.phone.grouped{background:var(--w-group)}
+.sb{flex:none;height:24px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:10.5px;font-weight:600}
+.top{flex:none;display:flex;align-items:center;justify-content:space-between;padding:6px 12px;min-height:36px}
+.top .l,.top .r{display:flex;align-items:center;gap:16px}
+.top .ttl{font-weight:600;font-size:14px}
+.big-ttl{font-size:25px;font-weight:700;letter-spacing:-.02em;padding:0 14px 2px}
+.sub{color:var(--w-mut);font-size:11.5px;padding:0 14px}
+.bd{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:12px;padding:6px 0 10px;position:relative}
+.px{padding-left:14px;padding-right:14px}
+.mut{color:var(--w-mut)}
+.sm{font-size:11px}
+.red{color:var(--w-red)} .green{color:var(--w-green)}
+.strike{text-decoration:line-through}
+.ic{display:inline-flex;width:20px;height:20px;flex:none}
+.ic svg{width:100%;height:100%}
+.ic.s14{width:14px;height:14px}.ic.s16{width:16px;height:16px}.ic.s18{width:18px;height:18px}.ic.s22{width:22px;height:22px}.ic.s28{width:28px;height:28px}
+
+/* Liste */
+.list{background:var(--w-bg);border-top:1px solid var(--w-line);border-bottom:1px solid var(--w-line)}
+.grouped .list{margin:0 12px;border:0;border-radius:12px}
+.li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;position:relative}
+.li + .li::before{content:"";position:absolute;top:0;left:14px;right:0;height:1px;background:var(--w-line)}
+.li .main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.li .name{font-weight:500;font-size:13px}
+.li .amt{font-weight:600;white-space:nowrap}
+.li.chev::after{content:"";width:6px;height:6px;border-right:1.5px solid #B5B5B0;border-top:1.5px solid #B5B5B0;transform:rotate(45deg);margin-left:4px;flex:none}
+.cap{font-size:10.5px;color:var(--w-mut);text-transform:uppercase;letter-spacing:.04em;padding:0 26px;margin-bottom:-6px}
+.plain-cap{font-size:12px;font-weight:600;padding:0 14px;margin-bottom:-6px}
+
+/* Form */
+.field{background:var(--w-field);border-radius:10px;padding:10px 12px;color:var(--w-mut);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.field.val{color:var(--w-fg)}
+.flabel{font-size:11px;color:var(--w-mut);margin-bottom:-7px}
+.search{display:flex;gap:8px;align-items:center}
+.btn{border-radius:10px;padding:11px;text-align:center;font-weight:600;background:var(--w-ink);color:#fff;font-size:13px}
+.btn.out{background:transparent;color:var(--w-ink);box-shadow:inset 0 0 0 1px #CFCFCA}
+.btn.sm{padding:8px 10px;font-size:12px}
+.txtbtn{font-weight:600;font-size:12.5px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* Segment */
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:#EDEDEA;border-radius:9px;padding:2px;margin:0 14px}
+.seg span{text-align:center;padding:5px 0;font-size:11px;font-weight:500;color:#4A4A46;border-radius:7px}
+.seg .on{background:#fff;color:var(--w-fg);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+
+/* Sekme çubuğu */
+.tabs{flex:none;height:56px;background:#FBFBFA;border-top:1px solid var(--w-line);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;text-align:center;font-size:9.5px;color:#9A9A95}
+.tabs span{display:grid;justify-items:center;gap:3px}
+.tabs .on{color:var(--w-ink);font-weight:600}
+
+/* Kilit/PIN */
+.pin-top{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:44px;text-align:center}
+.dots{display:flex;gap:18px;margin-top:22px}
+.dot{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--w-ink)}
+.dot.f{background:var(--w-ink)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);row-gap:4px;padding:0 28px;margin-top:auto}
+.pad span{height:52px;display:grid;place-items:center;font-size:23px;font-weight:400}
+.link{color:var(--w-mut);text-align:center;font-size:11.5px;padding:12px 0 6px}
+
+/* Adisyon */
+.quick{display:flex;gap:6px;padding:0 14px;overflow:hidden}
+.q{flex:none;border:1px solid #D6D6D1;border-radius:8px;padding:7px 10px;font-weight:600;font-size:12px;display:flex;gap:6px;align-items:center;background:#fff}
+.q i{font-style:normal;background:var(--w-ink);color:#fff;border-radius:5px;min-width:17px;text-align:center;font-size:10px;padding:1px 4px}
+.step{display:flex;align-items:center;border:1px solid #D6D6D1;border-radius:8px;overflow:hidden}
+.step b{width:28px;height:26px;display:grid;place-items:center;font-weight:500;font-size:15px}
+.step span{min-width:22px;text-align:center;font-weight:600;border-left:1px solid #D6D6D1;border-right:1px solid #D6D6D1;line-height:26px}
+.addtxt{font-weight:600;font-size:12px;padding:5px 2px}
+.bottom{margin-top:auto;border-top:1px solid var(--w-line);padding:10px 14px 4px;display:flex;flex-direction:column;gap:8px;background:#fff}
+
+/* Katmanlar */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.32);display:flex;flex-direction:column;justify-content:flex-end;z-index:3}
+.scrim.center{justify-content:center;align-items:center;padding:24px}
+.sheet{background:#fff;border-radius:16px 16px 0 0;padding:8px 14px 14px;display:flex;flex-direction:column;gap:11px}
+.grab{width:36px;height:4px;border-radius:2px;background:#D4D4CF;align-self:center;margin-bottom:2px}
+.dialog{background:#fff;border-radius:14px;padding:18px 18px 12px;width:100%;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.dialog .t{font-weight:600;font-size:14.5px}
+.dialog .acts{display:flex;justify-content:flex-end;gap:22px;margin-top:8px;font-weight:600;font-size:12.5px}
+.chipset{display:flex;flex-wrap:wrap;gap:6px}
+.ch{border:1px solid #D6D6D1;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:500}
+.ch.on{background:var(--w-ink);border-color:var(--w-ink);color:#fff}
+
+/* Uyarı şeridi */
+.warnbar{flex:none;background:#FCEFEC;color:var(--w-red);display:flex;gap:8px;align-items:center;padding:8px 14px;font-size:11.5px;font-weight:500;border-bottom:1px solid #F3D3CC}
+
+/* Bildirim ve mesaj */
+.lockbg{background:linear-gradient(180deg,#d9d6cf,#b9b4aa);color:#1a1a1a}
+.clock{font-size:54px;font-weight:300;text-align:center;margin-top:30px;letter-spacing:-1px}
+.notif{background:rgba(255,255,255,.75);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;margin:0 10px}
+.bubble{background:#E7F3EA;border-radius:12px 12px 3px 12px;padding:10px 12px;white-space:pre-wrap;font-size:11.5px;line-height:1.45;align-self:flex-end;max-width:92%;margin-right:10px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Çay Ocağı Hesap · tasarım önerisi · 16 Kasım 2026</div>
+    <h1>Beyaz tasarım</h1>
+    <p class="lede">Aynı 17 ekran, açık ve sade bir tasarımla. İçerik ve akış birebir aynı; değişen yalnızca görünüş. Beğenirsen uygulamanın koduna (<code>theme.js</code> ve ekran stilleri) bu şekilde uygularım. İsimler ve tutarlar örnek.</p>
+    <div class="changes">
+      <div><b>Beyaz zemin, siyah vurgu</b><span>Lacivert/mor yerine beyaz. Ana düğmeler siyah.</span></div>
+      <div><b>Renk sadece anlam taşıyınca</b><span>Kırmızı yalnızca borçta, yeşil yalnızca tahsilatta.</span></div>
+      <div><b>Kart yerine liste</b><span>Telefonun ayarlar ekranı gibi ince çizgili listeler; rozet ve gölge yok.</span></div>
+      <div><b>Emoji yok, daha az yazı</b><span>"KÂR / POZİTİF" gibi etiketler ve süs emojileri kalktı.</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Bölümler">
+  <div class="wrap">
+    <a href="#giris">Giriş ve kilit</a>
+    <a href="#ana">Özet ve müşteriler</a>
+    <a href="#adisyon">Adisyon ve iptal</a>
+    <a href="#urun">Ürün ve borçlar</a>
+    <a href="#rapor">Rapor ve bildirim</a>
+  </div>
+</nav>
+
+<main><div class="wrap">
+
+<!-- ================= GİRİŞ ================= -->
+<section id="giris">
+  <div class="sec-head"><span class="num">01</span><h2>Giriş ve kilit</h2></div>
+  <div class="grid">
+
+    <figure>
+      <div class="phone">
+        <div class="sb"><span>09:41</span><span>5G ▮▮▮</span></div>
+        <div class="bd" style="padding:0 22px;justify-content:center;gap:14px">
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:18px">
+            <i data-i="coffee" class="ic s28"></i>
+            <div style="font-size:23px;font-weight:700;letter-spacing:-.02em;margin-top:8px">Çay Ocağı Hesap</div>
+            <div class="mut">Hesabına giriş yap</div>
+          </div>
+          <div class="flabel">Kullanıcı adı</div>
+          <div class="field val">usta</div>
+          <div class="flabel">Şifre</div>
+          <div class="field val">••••••••••</div>
+          <div class="btn" style="margin-top:8px">Giriş yap</div>
+        </div>
+      </div>
+      <figcaption><b>Giriş.</b> Logo kutusu ve kart çerçevesi yok; sadece başlık, iki alan, bir düğme.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="sb"><span>09:41</span><span>5G ▮▮▮</span></div>
+        <div class="bd" style="padding:0">
+          <div class="pin-top">
+            <div style="font-size:18px;font-weight:600">PIN belirle</div>
+            <div class="mut">Uygulamayı açarken bu 4 haneli PIN sorulacak</div>
+            <div class="dots"><span class="dot f"></span><span class="dot f"></span><span class="dot"></span><span class="dot"></span></div>
+          </div>
+          <div class="pad"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span></span><span>0</span><span><i data-i="delete" class="ic s22"></i></span></div>
+          <div class="link">Vazgeç</div>
+        </div>
+      </div>
+      <figcaption><b>PIN belirleme.</b> Siyah noktalar, düz rakamlar.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="sb"><span>14:05</span><span>5G ▮▮▮</span></div>
+        <div class="bd" style="padding:0">
+          <div class="pin-top">
+            <div style="font-size:18px;font-weight:600">PIN'ini gir</div>
+            <div class="mut">Usta</div>
+            <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+            <div class="red" style="margin-top:12px;font-size:12px">Yanlış PIN. 3 hakkın kaldı.</div>
+          </div>
+          <div class="pad"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span></span><span>0</span><span><i data-i="delete" class="ic s22"></i></span></div>
+          <div class="link">PIN'imi unuttum</div>
+        </div>
+      </div>
+      <figcaption><b>Kilit.</b> Hata mesajı tek satır, kırmızı.</figcaption>
+    </figure>
+
+  </div>
+</section>
+
+<!-- ================= ÖZET & MÜŞTERİLER ================= -->
+<section id="ana">
+  <div class="sec-head"><span class="num">02</span><h2>Özet ve müşteriler</h2></div>
+  <div class="grid">
+
+    <figure>
+      <div class="phone grouped">
+        <div class="sb"><span>09:41</span><span>5G ▮▮▮</span></div>
+        <div class="top"><span></span><span class="r"><i data-i="chart-column" class="ic"></i><i data-i="lock" class="ic"></i><i data-i="log-out" class="ic"></i></span></div>
+        <div class="bd" style="padding-top:0">
+          <div><div class="big-ttl">Özet</div><div class="sub">16 Kasım 2026 Pazartesi</div></div>
+          <div class="seg"><span class="on">Bugün</span><span>Hafta</span><span>Ay</span><span>Yıl</span></div>
+          <div class="px">
+            <div class="mut sm">Net kasa</div>
+            <div style="font-size:30px;font-weight:700;letter-spacing:-.02em">₺2.340,00</div>
+          </div>
+          <div class="list">
+            <div class="li"><span>Gelir</span><span class="amt">₺3.180,00</span></div>
+            <div class="li"><span class="mut sm" style="padding-left:10px">Müşteri tahsilatı</span><span class="mut sm">₺2.050,00</span></div>
+            <div class="li"><span class="mut sm" style="padding-left:10px">Ek gelir</span><span class="mut sm">₺1.130,00</span></div>
+            <div class="li"><span>Gider</span><span class="amt">₺840,00</span></div>
+            <div class="li"><span>Yazılan veresiye</span><span class="amt">₺1.260,00</span></div>
+          </div>
+          <div class="list">
+            <div class="li chev"><span>Müşterilerden alacak</span><span class="amt" style="margin-left:auto">₺18.420,00</span></div>
+            <div class="li chev"><span>İşletme borçları</span><span class="amt red" style="margin-left:auto">₺6.900,00</span></div>
+          </div>
+        </div>
+        <div class="tabs"><span class="on"><i data-i="house" class="ic"></i>Özet</span><span><i data-i="users" class="ic"></i>Müşteriler</span><span><i data-i="tag" class="ic"></i>Ürünler</span><span><i data-i="wallet" class="ic"></i>Kasa</span><span><i data-i="clipboard-list" class="ic"></i>Borçlarım</span></div>
+      </div>
+      <figcaption><b>Özet.</b> Dört renkli kart yerine tek büyük rakam ve altında düz liste. Formül satırı ve "KÂR / POZİTİF" kalktı.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="sb"><span>09:41</span><span>5G ▮▮▮</span></div>
+        <div class="top"><span></span><span class="r"><i data-i="archive" class="ic"></i><i data-i="plus" class="ic s22"></i></span></div>
+        <div class="bd" style="padding-top:0;gap:10px">
+          <div class="big-ttl">Müşteriler</div>
+          <div class="px"><div class="field search"><span style="display:flex;gap:8px;align-items:center"><i data-i="search" class="ic s16"></i>İsim veya telefon</span></div></div>
+          <div class="list" style="border-top:0">
+            <div class="li"><div class="main"><span class="name">Ahmet Yılmaz</span><span class="mut sm">0555 111 22 33</span></div><span class="amt red">₺1.240,00</span></div>
+            <div class="li"><div class="main"><span class="name">Ayşe Demir</span><span class="mut sm">0533 333 44 55</span></div><span class="amt mut">—</span></div>
+            <div class="li"><div class="main"><span class="name">Fatma Çelik</span><span class="mut sm">0505 444 55 66 · İndirimli</span></div><span class="amt red">₺415,00</span></div>
+            <div class="li"><div class="main"><span class="name">Mehmet Kaya</span><span class="mut sm">0544 222 33 44 · İndirimli</span></div><span class="amt red">₺860,00</span></div>
+            <div class="li"><div class="main"><span class="name">Zeynep Arslan</span><span class="mut sm">0541 707 92 00</span></div><span class="amt green">₺50,00 alacak</span></div>
+            <div class="li"><div class="main"><span class="name">Emre Öztürk</span><span class="mut sm">0555 330 33 10</span></div><span class="amt red">₺2.100,00</span></div>
+          </div>
+        </div>
+        <div class="tabs"><span><i data-i="house" class="ic"></i>Özet</span><span class="on"><i data-i="users" class="ic"></i>Müşteriler</span><span><i data-i="tag" class="ic"></i>Ürünler</span><span><i data-i="wallet" class="ic"></i>Kasa</span><span><i data-i="clipboard-list" class="ic"></i>Borçlarım</span></div>
+      </div>
+      <figcaption><b>Müşteriler.</b> "İndirimli" rozeti yerine telefonun yanında gri yazı. Borcu olmayan için "—". "+ Ekle" düğmesi sağ üstte ikon oldu.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="sb"><span>09:41</span><span>5G ▮▮▮</span></div>
+        <div class="top"><span class="l"><i data-i="chevron-left" class="ic s22"></i></span><span class="ttl">Arşiv</span><span style="width:22px"></span></div>
+        <div class="bd">
+          <div class="list">
+            <div class="li"><div class="main"><span class="name">Hasan Şahin</span><span class="mut sm">Bakiye yok</span></div><span class="txtbtn">Geri getir</span></div>
+            <div class="li"><div class="main"><span class="name">Emre Kılıç</span><span class="red sm">₺120,00 borç</span></div><span class="txtbtn">Geri getir</span></div>
+            <div class="li"><div class="main"><span class="name">Kat 2 Muhasebe</span><span class="mut sm">Bakiye yok</span></div><span class="txtbtn">Geri getir</span></div>
+          </div>
+          <div class="px mut sm">Arşivdeki müşterilerin geçmişi silinmez. Borçları toplam alacakta görünmeye devam eder.</div>
+        </div>
+      </div>
+      <figcaption><b>Arşiv.</b> Çerçeveli düğmeler yerine yazı düğmesi.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="sb"><span>09:41</span><span>5G ▮▮▮</span></div>
+        <div class="warnbar"><i data-i="wifi-off" class="ic s16"></i>Sunucuya bağlanılamıyor</div>
+        <div class="top"><span></span><span class="r"><i data-i="archive" class="ic"></i><i data-i="plus" class="ic s22"></i></span></div>
+        <div class="bd" style="padding-top:0;gap:10px">
+          <div class="big-ttl">Müşteriler</div>
+          <div class="px"><div class="field search"><span style="display:flex;gap:8px;align-items:center"><i data-i="search" class="ic s16"></i>İsim veya telefon</span></div></div>
+          <div class="px" style="margin-top:40px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center">
+            <div style="font-weight:600;font-size:14px">Liste yüklenemedi</div>
+            <div class="mut">İnternet bağlantını kontrol et. Sunucu: 192.168.1.112:8000</div>
+            <div class="btn out sm" style="margin-top:6px;padding:8px 18px">Tekrar dene</div>
+          </div>
+        </div>
+        <div class="tabs"><span><i data-i="house" class="ic"></i>Özet</span><span class="on"><i data-i="users" class="ic"></i>Müşteriler</span><span><i data-i="tag" class="ic"></i>Ürünler</span><span><i data-i="wallet" class="ic"></i>Kasa</span><span><i data-i="clipboard-list" class="ic"></i>Borçlarım</span></div>
+      </div>
+      <figcaption><b>Bağlantı yok.</b> Kırmızı kutu ve <code>php artisan serve</code> talimatı yerine sakin bir uyarı ve "Tekrar dene".</figcaption>
+    </figure>
+
+  </div>
+</section>
+
+<!-- ================= ADİSYON ================= -->
+<section id="adisyon">
+  <div class="sec-head"><span class="num">03</span><h2>Adisyon, iptal ve WhatsApp</h2></div>
+  <div class="grid">
+
+    <figure>
+      <div class="phone">
+        <div class="sb"><span>09:41</span><span>5G ▮▮▮</span></div>
+        <div class="top"><span class="l"><i data-i="chevron-left" class="ic s22"></i></span><span class="r"><i data-i="message-circle" class="ic"></i><i data-i="archive" class="ic"></i></span></div>
+        <div class="bd" style="padding-top:0">
+          <div class="px">
+            <div style="font-size:21px;font-weight:700;letter-spacing:-.01em">Ahmet Yılmaz</div>
+            <div class="mut sm">0555 111 22 33</div>
+            <div style="margin-top:10px;font-size:28px;font-weight:700;letter-spacing:-.02em" class="red">₺1.240,00</div>
+            <div class="mut sm">borcu var</div>
+          </div>
+          <div class="row2 px"><div class="btn">Adisyon yaz</div><div class="btn out">Ödeme al</div></div>
+          <div class="plain-cap">Geçmiş</div>
+          <div class="list">
+            <div class="li" style="align-items:flex-start"><div class="main"><span class="name">4 Çay, 1 Kaşarlı Tost</span><span class="mut sm">Bugün 10:12</span><span class="red sm" style="font-weight:600;margin-top:4px">Adisyonu iptal et</span></div><span class="amt">+₺140,00</span></div>
+            <div class="li"><div class="main"><span class="name mut strike">Nakit ödeme</span><span class="mut sm">15 Kas 17:40 · İptal edildi</span></div><span class="amt mut strike">−₺500,00</span></div>
+            <div class="li"><div class="main"><span class="name">Havale/EFT</span><span class="mut sm">12 Kas 09:05</span></div><span class="amt green">−₺1.000,00</span></div>
+            <div class="li"><div class="main"><span class="name">6 Çay, 2 Türk Kahvesi</span><span class="mut sm">11 Kas 14:05</span></div><span class="amt">+₺180,00</span></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Müşteri detay.</b> Borç büyük ve tek başına. Geçmiş açılır kartlar yerine düz liste; ürünler satırın kendisinde yazıyor. WhatsApp sağ üstte ikon.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="sb"><span>09:41</span><span>5G ▮▮▮</span></div>
+        <div class="top"><span class="l"><i data-i="chevron-left" class="ic s22"></i></span><span class="r"><i data-i="message-circle" class="ic"></i><i data-i="archive" class="ic"></i></span></div>
+        <div class="bd" style="padding-top:0">
+          <div class="px">
+            <div style="font-size:21px;font-weight:700">Ahmet Yılmaz</div>
+            <div class="mut sm">0555 111 22 33</div>
+            <div style="margin-top:10px;font-size:28px;font-weight:700" class="red">₺1.240,00</div>
+          </div>
+          <div class="scrim center">
+            <div class="dialog">
+              <div class="t">Adisyon iptal edilsin mi?</div>
+              <div class="mut">4 Çay, 1 Kaşarlı Tost · ₺140,00<br>Bakiye düzeltilir, kayıt geçmişte "iptal edildi" olarak kalır.</div>
+              <div class="acts"><span>Vazgeç</span><span class="red">İptal et</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>İptal onayı.</b> Neyin iptal edildiği soruda yazıyor; düğmeler küçük harf, sade.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="sb"><span>09:41</span><span>5G ▮▮▮</span></div>
+        <div class="top"><span class="l"><i data-i="chevron-left" class="ic s22"></i></span><span class="ttl">Mehmet Kaya</span><span style="width:22px"></span></div>
+        <div class="bd" style="padding-top:2px;padding-bottom:0;gap:10px">
+          <div class="px mut sm">İndirimli fiyatlar uygulanıyor</div>
+          <div class="quick"><span class="q">+1 Çay <i>4</i></span><span class="q">+1 Tost</span><span class="q">+1 Su</span><span class="q">+1 Kahve</span></div>
+          <div class="px"><div class="field search"><span style="display:flex;gap:8px;align-items:center"><i data-i="search" class="ic s16"></i>Ürün ara</span></div></div>
+          <div class="list" style="border-top:0">
+            <div class="li"><div class="main"><span class="name">Çay</span><span class="sm"><span class="mut strike">₺15,00</span> ₺10,00</span></div><span class="step"><b>−</b><span>4</span><b>+</b></span></div>
+            <div class="li"><div class="main"><span class="name">Kaşarlı Tost</span><span class="mut sm">₺80,00</span></div><span class="addtxt">Ekle</span></div>
+            <div class="li"><div class="main"><span class="name">Su</span><span class="sm"><span class="mut strike">₺15,00</span> ₺10,00</span></div><span class="addtxt">Ekle</span></div>
+            <div class="li"><div class="main"><span class="name">Türk Kahvesi</span><span class="mut sm">₺40,00</span></div><span class="addtxt">Ekle</span></div>
+          </div>
+          <div class="bottom">
+            <div class="li" style="padding:0"><span class="mut">Not ekle</span><span></span></div>
+            <div style="display:flex;gap:10px;align-items:center"><div style="flex:1"><div class="mut sm">Toplam</div><div style="font-size:18px;font-weight:700">₺40,00</div></div><div class="btn" style="flex:1.4">Kaydet</div></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Adisyon yaz.</b> Hızlı ekleme düğmeleri sade çerçeveli. İndirim rozet yerine üstü çizili eski fiyatla gösteriliyor. Toplam ve Kaydet tek satırda.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="sb"><span>09:42</span><span>5G ▮▮▮</span></div>
+        <div class="top" style="border-bottom:1px solid var(--w-line)"><span class="l"><i data-i="chevron-left" class="ic s22"></i><span class="ttl">Ahmet Yılmaz</span></span></div>
+        <div class="bd" style="background:#F6F5F1;justify-content:flex-end">
+          <div class="bubble">Merhaba Ahmet Yılmaz,
+Çay ocağındaki güncel borcunuz: <b>₺1.240,00</b>
+
+Son hareketler:
+• 16.11.2026 10:12  +₺140,00 (4× Çay, 1× Kaşarlı Tost)
+• 14.11.2026 14:05  +₺180,00 (6× Çay, 2× Türk Kahvesi)
+• 12.11.2026 09:05  −₺1.000,00 ödeme
+
+İyi günler dileriz.</div>
+          <div class="field" style="margin:0 10px;border-radius:20px;background:#fff;border:1px solid var(--w-line)">Mesaj</div>
+        </div>
+      </div>
+      <figcaption><b>WhatsApp özeti.</b> Mesaj metni aynı. Mesajlaşma ekranı temsili çizim.</figcaption>
+    </figure>
+
+  </div>
+</section>
+
+<!-- ================= ÜRÜN & BORÇLAR ================= -->
+<section id="urun">
+  <div class="sec-head"><span class="num">04</span><h2>Ürünler ve borçlar</h2></div>
+  <div class="grid">
+
+    <figure>
+      <div class="phone">
+        <div class="sb"><span>09:41</span><span>5G ▮▮▮</span></div>
+        <div class="top"><span></span><span class="r"><i data-i="plus" class="ic s22"></i></span></div>
+        <div class="bd" style="padding-top:0;gap:10px">
+          <div class="big-ttl">Ürünler</div>
+          <div class="list" style="border-top:0">
+            <div class="li chev"><div class="main"><span class="name">Çay</span><span class="mut sm">İndirimli ₺10,00</span></div><span class="amt" style="margin-left:auto">₺15,00</span></div>
+            <div class="li chev"><div class="main"><span class="name">Kaşarlı Tost</span></div><span class="amt" style="margin-left:auto">₺80,00</span></div>
+            <div class="li chev"><div class="main"><span class="name">Nescafe</span></div><span class="amt" style="margin-left:auto">₺35,00</span></div>
+          </div>
+          <div class="scrim">
+            <div class="sheet">
+              <div class="grab"></div>
+              <div style="font-weight:600;font-size:15px">Su</div>
+              <div class="flabel">Fiyat</div>
+              <div class="field val">₺15,00</div>
+              <div class="flabel">İndirimli müşteri fiyatı</div>
+              <div class="field val">₺10,00</div>
+              <div class="mut sm" style="margin-top:-4px">Boş bırakırsan indirimli müşteriler de normal fiyatı öder.</div>
+              <div class="btn">Kaydet</div>
+              <div class="red txtbtn" style="text-align:center">Ürünü kaldır</div>
+            </div>
+          </div>
+        </div>
+        <div class="tabs"><span><i data-i="house" class="ic"></i>Özet</span><span><i data-i="users" class="ic"></i>Müşteriler</span><span class="on"><i data-i="tag" class="ic"></i>Ürünler</span><span><i data-i="wallet" class="ic"></i>Kasa</span><span><i data-i="clipboard-list" class="ic"></i>Borçlarım</span></div>
+      </div>
+      <figcaption><b>Ürünler.</b> Her satırda Düzenle/Kaldır düğmesi yerine satıra dokununca alttan düzenleme paneli açılıyor; "kaldır" panelin içinde.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="sb"><span>09:41</span><span>5G ▮▮▮</span></div>
+        <div class="top"><span></span><span class="r"><i data-i="plus" class="ic s22"></i></span></div>
+        <div class="bd" style="padding-top:0">
+          <div class="big-ttl">Borçlarım</div>
+          <div class="scrim">
+            <div class="sheet">
+              <div class="grab"></div>
+              <div style="font-weight:600;font-size:15px">Yeni fatura</div>
+              <div class="chipset"><span class="ch">Elektrik</span><span class="ch">Su</span><span class="ch on">Doğalgaz</span><span class="ch">İnternet</span><span class="ch">Diğer</span></div>
+              <div class="flabel">Açıklama</div>
+              <div class="field val">Kasım doğalgaz</div>
+              <div class="row2">
+                <div style="display:flex;flex-direction:column;gap:11px"><div class="flabel">Tutar</div><div class="field val">₺2.400,50</div></div>
+                <div style="display:flex;flex-direction:column;gap:11px"><div class="flabel">Son ödeme</div><div class="field val" style="white-space:nowrap">28.11.2026<i data-i="calendar-days" class="ic s16 mut"></i></div></div>
+              </div>
+              <div class="btn" style="margin-top:4px">Kaydet</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Fatura ekleme.</b> Emojili türler yerine düz seçenekler. Tutar ve tarih yan yana.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="sb"><span>09:41</span><span>5G ▮▮▮</span></div>
+        <div class="bd" style="background:rgba(0,0,0,.32);padding:0 18px;justify-content:center">
+          <div style="background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px">
+            <div class="mut sm">Son ödeme tarihi</div>
+            <div style="font-size:21px;font-weight:600">Cmt, 28 Kas</div>
+            <div class="li" style="padding:4px 0"><b>Kasım 2026</b><span style="display:flex;gap:14px"><i data-i="chevron-left" class="ic s16"></i><i data-i="chevron-right" class="ic s16"></i></span></div>
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px 0;text-align:center;font-size:11px">
+              <span class="mut">P</span><span class="mut">S</span><span class="mut">Ç</span><span class="mut">P</span><span class="mut">C</span><span class="mut">C</span><span class="mut">P</span>
+              <span></span><span></span><span></span><span></span><span></span><span></span><span>1</span>
+              <span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span>
+              <span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span>
+              <span style="font-weight:700;text-decoration:underline">16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span>
+              <span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span><b style="display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#1A1A1A;color:#fff">28</b></span><span>29</span>
+              <span>30</span>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:22px;font-weight:600;font-size:12.5px;margin-top:4px"><span class="mut">İptal</span><span>Tamam</span></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Takvim.</b> Telefonun kendi tarih seçicisi; uygulama açık temadayken bu da açık açılır. Temsili.</figcaption>
+    </figure>
+
+  </div>
+</section>
+
+<!-- ================= RAPOR ================= -->
+<section id="rapor">
+  <div class="sec-head"><span class="num">05</span><h2>Aylık rapor ve bildirim</h2></div>
+  <div class="grid">
+
+    <figure>
+      <div class="phone grouped">
+        <div class="sb"><span>09:41</span><span>5G ▮▮▮</span></div>
+        <div class="top"><span class="l"><i data-i="chevron-left" class="ic s22"></i></span><span class="ttl" style="display:flex;gap:12px;align-items:center"><i data-i="chevron-left" class="ic s16 mut"></i>Kasım 2026<i data-i="chevron-right" class="ic s16" style="color:#CFCFCA"></i></span><span style="width:22px"></span></div>
+        <div class="bd">
+          <div class="px">
+            <div class="mut sm">Net kasa</div>
+            <div style="font-size:28px;font-weight:700;letter-spacing:-.02em">₺26.270,00</div>
+            <div class="mut sm">Gelir ₺38.420,00 · Gider ₺12.150,00</div>
+          </div>
+          <div class="cap">Gelir</div>
+          <div class="list">
+            <div class="li"><span>Nakit</span><span class="amt">₺18.600,00</span></div>
+            <div class="li"><span>Havale/EFT</span><span class="amt">₺8.200,00</span></div>
+            <div class="li"><span>Kredi kartı</span><span class="amt">₺2.500,00</span></div>
+            <div class="li"><span>Ek gelir</span><span class="amt">₺9.120,00</span></div>
+          </div>
+          <div class="cap">En çok satan</div>
+          <div class="list">
+            <div class="li"><div class="main"><span>Çay</span><span class="mut sm">1.184 adet</span></div><span class="amt">₺17.180,00</span></div>
+            <div class="li"><div class="main"><span>Kaşarlı Tost</span><span class="mut sm">96 adet</span></div><span class="amt">₺7.680,00</span></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Aylık rapor.</b> Ay seçici başlıkta. Dört renkli kutu yerine tek net rakam, altında gruplu listeler.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone grouped">
+        <div class="sb"><span>09:41</span><span>5G ▮▮▮</span></div>
+        <div class="top"><span class="l"><i data-i="chevron-left" class="ic s22"></i></span><span class="ttl" style="display:flex;gap:12px;align-items:center"><i data-i="chevron-left" class="ic s16 mut"></i>Kasım 2026<i data-i="chevron-right" class="ic s16" style="color:#CFCFCA"></i></span><span style="width:22px"></span></div>
+        <div class="bd">
+          <div class="cap">En çok borcu olanlar</div>
+          <div class="list">
+            <div class="li"><span>Emre Öztürk</span><span class="amt red">₺2.100,00</span></div>
+            <div class="li"><span>Ahmet Yılmaz</span><span class="amt red">₺1.240,00</span></div>
+            <div class="li"><span>Mehmet Kaya</span><span class="amt red">₺860,00</span></div>
+            <div class="li"><span>Fatma Çelik</span><span class="amt red">₺415,00</span></div>
+          </div>
+          <div class="cap">Muhasebeci için</div>
+          <div class="list">
+            <div class="li chev"><span style="display:flex;gap:10px;align-items:center"><i data-i="file-text" class="ic s18"></i>PDF olarak indir</span></div>
+            <div class="li chev"><span style="display:flex;gap:10px;align-items:center"><i data-i="file-spreadsheet" class="ic s18"></i>Excel olarak indir</span></div>
+          </div>
+          <div class="px mut sm" style="padding:0 26px">Dosya tarayıcıda açılır, oradan indirip paylaşabilirsin.</div>
+        </div>
+      </div>
+      <figcaption><b>Dosyalar.</b> İki mor düğme yerine liste satırı.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone lockbg">
+        <div class="sb"><span></span><span>5G ▮▮▮</span></div>
+        <div class="bd">
+          <div class="clock">10:00</div>
+          <div style="text-align:center;font-size:12px;margin-top:-6px">Çarşamba, 25 Kasım</div>
+          <div style="height:14px"></div>
+          <div class="notif">
+            <div class="li sm" style="padding:0"><span style="display:flex;gap:5px;align-items:center"><i data-i="coffee" class="ic s14"></i>Çay Ocağı Hesap</span><span class="mut">şimdi</span></div>
+            <b>Son ödemeye 3 gün kaldı</b>
+            <span>Kasım doğalgaz: ₺2.400,50</span>
+          </div>
+          <div class="notif">
+            <div class="li sm" style="padding:0"><span style="display:flex;gap:5px;align-items:center"><i data-i="coffee" class="ic s14"></i>Çay Ocağı Hesap</span><span class="mut">şimdi</span></div>
+            <b>Yarın son ödeme günü</b>
+            <span>Kasım internet: ₺450,00</span>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Bildirim.</b> İçerik aynı. Kilit ekranı temsili.</figcaption>
+    </figure>
+
+  </div>
+</section>
+
+</div></main>
+
+<footer><div class="wrap">Koddan çizilmiş tasarım önerisi; gerçek ekran görüntüsü değil. Koyu tasarım: <code>ekranlar.html</code>. İkonlar kurulu <code>lucide-react-native</code> paketinden.</div></footer>
+
+<script>
+(function(){
+  var ICONS = {"archive": "<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/><path d=\"M10 12h4\"/>", "calendar-days": "<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M8 13h.01\"/><path d=\"M12 13h.01\"/><path d=\"M16 13h.01\"/><path d=\"M8 17h.01\"/><path d=\"M12 17h.01\"/><path d=\"M16 17h.01\"/>", "chart-column": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>", "chevron-left": "<path d=\"m15 18-6-6 6-6\"/>", "chevron-right": "<path d=\"m9 18 6-6-6-6\"/>", "clipboard-list": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"M12 11h4\"/><path d=\"M12 16h4\"/><path d=\"M8 11h.01\"/><path d=\"M8 16h.01\"/>", "coffee": "<path d=\"M10 2v2\"/><path d=\"M14 2v2\"/><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\"/><path d=\"M6 2v2\"/>", "delete": "<path d=\"M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z\"/><path d=\"m12 9 6 6\"/><path d=\"m18 9-6 6\"/>", "file-spreadsheet": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/>", "file-text": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>", "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>", "log-out": "<path d=\"m16 17 5-5-5-5\"/><path d=\"M21 12H9\"/><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>", "message-circle": "<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/>", "plus": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>", "search": "<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>", "tag": "<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>", "wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>", "wifi-off": "<path d=\"M12 20h.01\"/><path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/><path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\"/><path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\"/><path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\"/><path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\"/><path d=\"m2 2 20 20\"/>"};
+  document.querySelectorAll('i[data-i]').forEach(function(el){
+    var body = ICONS[el.getAttribute('data-i')];
+    if(!body) return;
+    el.classList.add('ic');
+    el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+  });
+})();
+</script>
+</body>
+</html>

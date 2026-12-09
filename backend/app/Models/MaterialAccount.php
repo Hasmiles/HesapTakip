@@ -13,10 +13,12 @@ class MaterialAccount extends Model
     protected $fillable = [
         'name',
         'balance',
+        'archived_at',
     ];
 
     protected $casts = [
         'balance' => 'decimal:2',
+        'archived_at' => 'datetime',
     ];
 
     public function transactions(): HasMany

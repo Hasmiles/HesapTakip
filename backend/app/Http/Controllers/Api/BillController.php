@@ -43,7 +43,7 @@ class BillController extends Controller
         $validated = $request->validate([
             'type' => 'required|string|in:elektrik,su,dogalgaz,internet,diger',
             'title' => 'required|string|max:255',
-            'amount' => 'required|numeric|min:0.01',
+            'amount' => 'required|numeric|min:0.01|max:1000000',
             'due_date' => 'required|date',
             'is_paid' => 'nullable|boolean',
             'paid_at' => 'nullable|date',
@@ -75,7 +75,8 @@ class BillController extends Controller
             return response()->json(['message' => 'Fatura bulunamadı'], 404);
         }
 
-        $paidDate = $request->input('paid_at', Carbon::today()->toDateString());
+        $validated = $request->validate(['paid_at' => 'nullable|date']);
+        $paidDate = $validated['paid_at'] ?? Carbon::today()->toDateString();
 
         $bill->update([
             'is_paid' => true,

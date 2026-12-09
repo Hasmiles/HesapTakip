@@ -37,7 +37,8 @@ return [
     |
     */
 
-    'guard' => ['web'],
+    // Sadece Bearer token kullanılıyor (mobil uygulama); oturum çerezi kabul edilmez.
+    'guard' => [],
 
     /*
     |--------------------------------------------------------------------------
@@ -50,7 +51,9 @@ return [
     |
     */
 
-    'expiration' => null,
+    // Token ömrü (dakika). Varsayılan 1 gün; sonra şifreyle tekrar giriş gerekir.
+    // Süresi dolanlar her gece `sanctum:prune-expired` ile silinir.
+    'expiration' => (int) env('SANCTUM_TOKEN_EXPIRATION', 60 * 24) ?: null,
 
     /*
     |--------------------------------------------------------------------------

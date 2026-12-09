@@ -1,0 +1,37 @@
+# Gizli ayarlar imaja girmez; canlıda Coolify ortam değişkenleri kullanılır.
+.env
+.env.*
+!.env.example
+
+.git
+.github
+.idea
+.vscode
+.editorconfig
+.phpunit.cache
+.phpunit.result.cache
+Dockerfile
+.dockerignore
+
+node_modules
+vendor
+tests
+phpunit.xml
+
+# Lokal SQLite veritabanı (gerçek kayıtlar imaja girmesin)
+database/*.sqlite*
+
+# Localde üretilen önbellek, log, oturum ve yedekler
+bootstrap/cache/*.php
+storage/app/backups
+storage/app/private/*
+storage/app/public/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/testing
+storage/framework/views/*
+storage/logs/*
+storage/pail
+public/hot
+public/storage
+public/build

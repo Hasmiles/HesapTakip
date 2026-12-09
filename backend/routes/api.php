@@ -1,68 +1,119 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\CustomerController;
-use App\Http\Controllers\Api\ProductController;
-use App\Http\Controllers\Api\DebtController;
-use App\Http\Controllers\Api\PaymentController;
-use App\Http\Controllers\Api\ExpenseController;
-use App\Http\Controllers\Api\SafeController;
-use App\Http\Controllers\Api\DashboardController;
-use App\Http\Controllers\Api\IncomeController;
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BillController;
-use App\Http\Controllers\Api\MaterialController;
+use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\DebtController;
+use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\GeneralPaymentController;
+use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\IncomeController;
+use App\Http\Controllers\Api\MaterialController;
+use App\Http\Controllers\Api\PaymentController;
+use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\ReportController;
+use App\Http\Controllers\Api\SafeController;
+use App\Http\Controllers\Internal\Admin\AdminStatsController;
+use App\Http\Controllers\Internal\Admin\AdminSystemController;
+use App\Http\Middleware\VerifyAdminSignature;
+use App\Support\Features;
+use Illuminate\Support\Facades\Route;
 
-// Dashboard Period Stats API
-Route::get('dashboard/stats', [DashboardController::class, 'getStats']);
+/*
+| Merkezi admin paneli (HMAC imzalı istekler, bkz. VerifyAdminSignature).
+*/
+Route::prefix('internal/admin')->middleware([VerifyAdminSignature::class])->group(function () {
+    Route::get('/health', [AdminSystemController::class, 'health']);
+    Route::get('/guard', [AdminSystemController::class, 'guard']);
+    Route::post('/guard', [AdminSystemController::class, 'syncGuard']);
+    Route::get('/stats', AdminStatsController::class);
+});
 
-// Customers API
-Route::get('customers', [CustomerController::class, 'index']);
-Route::post('customers', [CustomerController::class, 'store']);
-Route::get('customers/{id}', [CustomerController::class, 'show']);
-Route::put('customers/{id}', [CustomerController::class, 'update']);
-Route::get('customers/{id}/history', [CustomerController::class, 'history']);
+/*
+| Herkese açık rotalar: giriş, sağlık, özellik anahtarları ve imzalı rapor indirme.
+*/
+Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
-// Debts (Adisyon) API
-Route::post('customers/{id}/debts', [DebtController::class, 'store']);
+Route::middleware('throttle:api')->group(function () {
+    Route::get('health', HealthController::class);
+    Route::get('features', fn () => response()->json(Features::public()));
+});
 
-// Payments (Tahsilat) API
-Route::post('customers/{id}/payments', [PaymentController::class, 'store']);
+// Telefon raporu tarayıcıda açar; tarayıcı token taşımadığı için bu rota
+// token yerine 10 dakikalık imzalı bağlantıyla korunur (bkz. reports/monthly/link).
+Route::get('reports/monthly/download', [ReportController::class, 'download'])
+    ->middleware(['signed', 'throttle:api', 'feature:reports'])
+    ->name('reports.monthly.download');
 
-// Products API
-Route::get('products', [ProductController::class, 'index']);
-Route::post('products', [ProductController::class, 'store']);
-Route::put('products/{id}', [ProductController::class, 'update']);
-Route::delete('products/{id}', [ProductController::class, 'destroy']);
+/*
+| Giriş gerektiren rotalar.
+*/
+Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
+    // Oturum
+    Route::get('auth/me', [AuthController::class, 'me']);
+    Route::post('auth/logout', [AuthController::class, 'logout']);
 
-// Expenses API
-Route::get('expenses', [ExpenseController::class, 'index']);
-Route::post('expenses', [ExpenseController::class, 'store']);
-Route::delete('expenses/{id}', [ExpenseController::class, 'destroy']);
+    // Özet
+    Route::get('dashboard/stats', [DashboardController::class, 'getStats']);
 
-// Safe (Kasa) API
-Route::get('safe/status', [SafeController::class, 'getStatus']);
-Route::post('safe/opening', [SafeController::class, 'setOpening']);
+    // Müşteriler
+    Route::get('customers', [CustomerController::class, 'index']);
+    Route::post('customers', [CustomerController::class, 'store']);
+    Route::get('customers/{id}', [CustomerController::class, 'show']);
+    Route::put('customers/{id}', [CustomerController::class, 'update']);
+    Route::get('customers/{id}/history', [CustomerController::class, 'history']);
+    Route::post('customers/{id}/archive', [CustomerController::class, 'archive']);
+    Route::post('customers/{id}/unarchive', [CustomerController::class, 'unarchive']);
 
-// Incomes (Ek Gelirler / Kazançlar) API
-Route::get('incomes', [IncomeController::class, 'index']);
-Route::post('incomes', [IncomeController::class, 'store']);
-Route::delete('incomes/{id}', [IncomeController::class, 'destroy']);
+    // Adisyon ve tahsilat (iptal edilir, silinmez)
+    Route::post('customers/{id}/debts', [DebtController::class, 'store']);
+    Route::post('customers/{id}/debts/{debt}/cancel', [DebtController::class, 'cancel'])->middleware('feature:cancellations');
+    Route::post('customers/{id}/payments', [PaymentController::class, 'store']);
+    Route::post('customers/{id}/payments/{payment}/cancel', [PaymentController::class, 'cancel'])->middleware('feature:cancellations');
 
-// Bills (Faturalar) API
-Route::get('bills', [BillController::class, 'index']);
-Route::post('bills', [BillController::class, 'store']);
-Route::put('bills/{id}/pay', [BillController::class, 'pay']);
-Route::delete('bills/{id}', [BillController::class, 'destroy']);
+    // Ürünler
+    Route::get('products', [ProductController::class, 'index']);
+    Route::post('products', [ProductController::class, 'store']);
+    Route::put('products/{id}', [ProductController::class, 'update']);
+    Route::delete('products/{id}', [ProductController::class, 'destroy']);
 
-// Material Accounts & Transactions (Malzeme Cari Takibi) API
-Route::get('materials', [MaterialController::class, 'index']);
-Route::post('materials', [MaterialController::class, 'store']);
-Route::get('materials/{id}/history', [MaterialController::class, 'history']);
-Route::post('materials/{id}/transactions', [MaterialController::class, 'addTransaction']);
-Route::delete('materials/{id}', [MaterialController::class, 'destroy']);
+    // Giderler
+    Route::get('expenses', [ExpenseController::class, 'index']);
+    Route::post('expenses', [ExpenseController::class, 'store']);
+    Route::delete('expenses/{id}', [ExpenseController::class, 'destroy']);
 
-// General Payments (Kira, Vergi, Muhasebe) API
-Route::get('general-payments', [GeneralPaymentController::class, 'index']);
-Route::post('general-payments', [GeneralPaymentController::class, 'store']);
-Route::delete('general-payments/{id}', [GeneralPaymentController::class, 'destroy']);
+    // Kasa
+    Route::get('safe/status', [SafeController::class, 'getStatus']);
+    Route::post('safe/opening', [SafeController::class, 'setOpening']);
+
+    // Ek gelirler
+    Route::get('incomes', [IncomeController::class, 'index']);
+    Route::post('incomes', [IncomeController::class, 'store']);
+    Route::delete('incomes/{id}', [IncomeController::class, 'destroy']);
+
+    // Faturalar
+    Route::get('bills', [BillController::class, 'index']);
+    Route::post('bills', [BillController::class, 'store']);
+    Route::put('bills/{id}/pay', [BillController::class, 'pay']);
+    Route::delete('bills/{id}', [BillController::class, 'destroy']);
+
+    // Malzeme carileri
+    Route::get('materials', [MaterialController::class, 'index']);
+    Route::post('materials', [MaterialController::class, 'store']);
+    Route::get('materials/{id}/history', [MaterialController::class, 'history']);
+    Route::post('materials/{id}/transactions', [MaterialController::class, 'addTransaction'])->middleware('feature:material_transactions');
+    Route::delete('materials/{id}', [MaterialController::class, 'destroy']);
+    Route::post('materials/{id}/unarchive', [MaterialController::class, 'unarchive']);
+
+    // Kira, vergi, muhasebe
+    Route::get('general-payments', [GeneralPaymentController::class, 'index']);
+    Route::post('general-payments', [GeneralPaymentController::class, 'store']);
+    Route::delete('general-payments/{id}', [GeneralPaymentController::class, 'destroy']);
+
+    // Raporlar
+    Route::middleware('feature:reports')->group(function () {
+        Route::get('reports/monthly', [ReportController::class, 'monthly']);
+        Route::get('reports/monthly/link', [ReportController::class, 'link']);
+    });
+});

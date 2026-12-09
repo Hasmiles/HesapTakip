@@ -2,45 +2,41 @@
 
 namespace App\Observers;
 
+use App\Models\Customer;
 use App\Models\Payment;
 
+/**
+ * Tahsilatlar müşteri bakiyesini azaltır. Ayrıntılar için DebtObserver.
+ */
 class PaymentObserver
 {
-    /**
-     * Handle the Payment "created" event.
-     */
     public function created(Payment $payment): void
     {
-        $customer = $payment->customer;
-        if ($customer) {
-            $customer->balance -= $payment->amount;
-            $customer->save();
-        }
+        $this->apply($payment, -$payment->effectiveAmount(null, $payment->amount));
     }
 
-    /**
-     * Handle the Payment "updated" event.
-     */
     public function updated(Payment $payment): void
     {
-        $customer = $payment->customer;
-        if ($customer) {
-            $oldAmount = $payment->getOriginal('amount') ?? 0;
-            $newAmount = $payment->amount;
-            $customer->balance -= ($newAmount - $oldAmount);
-            $customer->save();
-        }
+        $old = $payment->effectiveAmount(
+            $payment->getOriginal('cancelled_at') !== null,
+            $payment->getOriginal('amount')
+        );
+        $new = $payment->effectiveAmount(null, $payment->amount);
+
+        $this->apply($payment, -($new - $old));
     }
 
-    /**
-     * Handle the Payment "deleted" event.
-     */
     public function deleted(Payment $payment): void
     {
-        $customer = $payment->customer;
-        if ($customer) {
-            $customer->balance += $payment->amount;
-            $customer->save();
+        $this->apply($payment, $payment->effectiveAmount(null, $payment->amount));
+    }
+
+    private function apply(Payment $payment, float $delta): void
+    {
+        if (abs($delta) < 0.005) {
+            return;
         }
+
+        Customer::whereKey($payment->customer_id)->increment('balance', round($delta, 2));
     }
 }

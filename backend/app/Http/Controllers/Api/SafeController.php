@@ -18,7 +18,7 @@ class SafeController extends Controller
      */
     public function getStatus(Request $request): JsonResponse
     {
-        $dateParam = $request->input('date');
+        $dateParam = $request->validate(['date' => 'nullable|date'])['date'] ?? null;
         $targetDate = $dateParam ? Carbon::parse($dateParam) : Carbon::today();
         $dateString = $targetDate->toDateString();
 
@@ -121,7 +121,7 @@ class SafeController extends Controller
     {
         $validated = $request->validate([
             'date' => 'nullable|date',
-            'opening_balance' => 'required|numeric|min:0',
+            'opening_balance' => 'required|numeric|min:0|max:100000000',
             'notes' => 'nullable|string|max:255',
         ]);
 

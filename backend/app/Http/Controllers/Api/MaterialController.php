@@ -8,15 +8,24 @@ use App\Models\MaterialTransaction;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class MaterialController extends Controller
 {
     /**
      * Display a listing of material accounts and their current balances.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $accounts = MaterialAccount::withCount('transactions')->get();
+        // Arşivdekiler varsayılan olarak gizli; ?archived=1 sadece arşivdekileri getirir.
+        $accounts = MaterialAccount::withCount('transactions')
+            ->when(
+                $request->boolean('archived'),
+                fn ($q) => $q->whereNotNull('archived_at'),
+                fn ($q) => $q->whereNull('archived_at')
+            )
+            ->orderBy('name')
+            ->get();
 
         return response()->json($accounts);
     }
@@ -70,20 +79,20 @@ class MaterialController extends Controller
 
         $validated = $request->validate([
             'type' => 'required|string|in:purchase,payment',
-            'amount' => 'required|numeric|min:0.01',
+            'amount' => 'required|numeric|min:0.01|max:1000000',
             'description' => 'nullable|string|max:255',
             'date' => 'nullable|date',
         ]);
 
         $date = isset($validated['date']) ? Carbon::parse($validated['date']) : Carbon::now();
 
-        $transaction = MaterialTransaction::create([
+        $transaction = DB::transaction(fn () => MaterialTransaction::create([
             'material_account_id' => $account->id,
             'type' => $validated['type'],
-            'amount' => $validated['amount'],
+            'amount' => round((float) $validated['amount'], 2),
             'description' => $validated['description'] ?? null,
             'date' => $date,
-        ]);
+        ]));
 
         // Refresh account to get updated balance from observer
         $account->refresh();
@@ -106,8 +115,35 @@ class MaterialController extends Controller
             return response()->json(['message' => 'Malzeme hesabı bulunamadı'], 404);
         }
 
+        // Hareketi olan hesap silinmez, arşivlenir. Aksi halde cascade yüzünden
+        // tüm alım ve ödeme geçmişi de silinirdi.
+        if ($account->transactions()->exists()) {
+            $account->update(['archived_at' => Carbon::now()]);
+
+            return response()->json([
+                'message' => 'Hesabın geçmiş hareketleri olduğu için silinmedi, arşive kaldırıldı.',
+                'archived' => true,
+            ]);
+        }
+
         $account->delete();
 
-        return response()->json(['message' => 'Malzeme hesabı silindi']);
+        return response()->json(['message' => 'Malzeme hesabı silindi.', 'archived' => false]);
+    }
+
+    /**
+     * Arşivdeki malzeme hesabını geri getirir.
+     */
+    public function unarchive($id): JsonResponse
+    {
+        $account = MaterialAccount::find($id);
+
+        if (! $account) {
+            return response()->json(['message' => 'Malzeme hesabı bulunamadı'], 404);
+        }
+
+        $account->update(['archived_at' => null]);
+
+        return response()->json(['message' => 'Malzeme hesabı arşivden çıkarıldı.', 'account' => $account]);
     }
 }
