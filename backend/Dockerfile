@@ -32,6 +32,9 @@ RUN composer dump-autoload --no-dev --optimize \
     && mkdir -p storage/app/backups storage/app/private storage/framework/cache/data \
         storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
 
+# Açılışta ayar kontrolü: eksik ayarların ADLARI Coolify loglarına yazılır.
+COPY --chmod=755 docker/entrypoint.d/ /etc/entrypoint.d/
+
 EXPOSE 8080
 
 # /up veritabanına bakmaz: DB kısa süre giderse konteyner gereksiz yere yeniden başlamaz.
