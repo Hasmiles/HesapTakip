@@ -27,6 +27,16 @@ class ReportController extends Controller
     }
 
     /**
+     * Haftalık rapor (pazartesi–pazar). `?week=2026-12-10` o tarihin haftası, verilmezse bu hafta.
+     */
+    public function weekly(Request $request): JsonResponse
+    {
+        $request->validate(['week' => 'nullable|date_format:Y-m-d']);
+
+        return response()->json($this->report->buildWeek(MonthlyReport::parseWeek($request->input('week'))));
+    }
+
+    /**
      * Raporu indirmek için 10 dakika geçerli, imzalı bir bağlantı üretir.
      * Telefon bu bağlantıyı tarayıcıda açar; tarayıcı token taşımadığı için
      * dosya rotası token yerine imzayla korunur.

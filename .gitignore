@@ -1,0 +1,4 @@
+
+# Derlenmiş uygulama dosyaları (büyük, GitHub'a gitmez)
+*.apk
+*.aab

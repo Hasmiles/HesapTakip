@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\DailySafe;
+use App\Models\Debt;
 use App\Models\Expense;
 use App\Models\Income;
 use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class SafeController extends Controller
 {
@@ -90,7 +92,32 @@ class SafeController extends Controller
         $netChange = $totalDailyIncome - $dailyOutcome;
         $closingBalance = $openingBalance + $netChange;
 
-        // 6. Cumulative totals
+        // 6. Gün sonu için: veresiyeye yazılan (satıldı ama para kasaya girmedi) ve satılan ürünler
+        $dayRange = [$startOfTargetDay, $endOfTargetDay];
+        $debtsIssued = (float) Debt::whereBetween('date', $dayRange)->sum('total_amount');
+        $debtCount = Debt::whereBetween('date', $dayRange)->count();
+        $soldProducts = DB::table('debt_items')
+            ->join('debts', 'debts.id', '=', 'debt_items.debt_id')
+            ->leftJoin('products', 'products.id', '=', 'debt_items.product_id')
+            ->whereNull('debts.cancelled_at')
+            ->whereBetween('debts.date', $dayRange)
+            ->groupBy('debt_items.product_id', 'products.name')
+            ->select('products.name', DB::raw('SUM(debt_items.quantity) as quantity'), DB::raw('SUM(debt_items.total_price) as total'))
+            ->orderByDesc('quantity')
+            ->get()
+            ->map(fn ($row) => [
+                'name' => $row->name ?? 'Silinmiş ürün',
+                'quantity' => (int) $row->quantity,
+                'total' => round((float) $row->total, 2),
+            ])
+            ->values();
+        $paymentsByMethod = Payment::whereBetween('date', $dayRange)
+            ->select('payment_method', DB::raw('SUM(amount) as total'))
+            ->groupBy('payment_method')
+            ->pluck('total', 'payment_method')
+            ->map(fn ($v) => round((float) $v, 2));
+
+        // 7. Cumulative totals
         $allTimeCollections = Payment::sum('amount');
         $allTimeIncomes = Income::sum('amount');
         $allTimeExpenses = Expense::sum('amount');
@@ -108,6 +135,10 @@ class SafeController extends Controller
             'net_change' => $netChange,
             'closing_balance' => $closingBalance,
             'cumulative_balance' => $cumulativeBalance,
+            'debts_issued' => $debtsIssued,
+            'debt_count' => $debtCount,
+            'sold_products' => $soldProducts,
+            'payments_by_method' => $paymentsByMethod,
             'payments' => $paymentsList,
             'incomes' => $incomesList,
             'expenses' => $expensesList,

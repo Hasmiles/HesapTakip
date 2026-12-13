@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\SafeController;
+use App\Http\Controllers\Api\UpcomingPaymentController;
 use App\Http\Controllers\Internal\Admin\AdminStatsController;
 use App\Http\Controllers\Internal\Admin\AdminSystemController;
 use App\Http\Middleware\VerifyAdminSignature;
@@ -98,6 +99,9 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::put('bills/{id}/pay', [BillController::class, 'pay']);
     Route::delete('bills/{id}', [BillController::class, 'destroy']);
 
+    // Son ödemesi gelen her şey (fatura, kira, vergi): bildirimler için
+    Route::get('upcoming-payments', UpcomingPaymentController::class);
+
     // Malzeme carileri
     Route::get('materials', [MaterialController::class, 'index']);
     Route::post('materials', [MaterialController::class, 'store']);
@@ -109,11 +113,13 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     // Kira, vergi, muhasebe
     Route::get('general-payments', [GeneralPaymentController::class, 'index']);
     Route::post('general-payments', [GeneralPaymentController::class, 'store']);
+    Route::put('general-payments/{id}/pay', [GeneralPaymentController::class, 'pay']);
     Route::delete('general-payments/{id}', [GeneralPaymentController::class, 'destroy']);
 
     // Raporlar
     Route::middleware('feature:reports')->group(function () {
         Route::get('reports/monthly', [ReportController::class, 'monthly']);
+        Route::get('reports/weekly', [ReportController::class, 'weekly']);
         Route::get('reports/monthly/link', [ReportController::class, 'link']);
     });
 });

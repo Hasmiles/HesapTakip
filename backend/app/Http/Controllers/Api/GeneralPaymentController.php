@@ -4,38 +4,51 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\GeneralPayment;
-use Illuminate\Http\Request;
-use Illuminate\Http\JsonResponse;
+use App\Services\PayFromSafe;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
+/**
+ * Kira, vergi, muhasebe. Kayıt girilince ödeme yapılmış sayılmaz: son ödeme
+ * gününe kadar bekler, "Ödendi" denince kapanır. Her ay tekrarlayanlarda
+ * (kira gibi) ödenince bir sonraki ayın kaydı aynı günle açılır.
+ */
 class GeneralPaymentController extends Controller
 {
-    /**
-     * Display a listing of general payments.
-     */
     public function index(Request $request): JsonResponse
     {
         $query = GeneralPayment::query();
 
-        if ($request->has('type')) {
+        if ($request->filled('type')) {
             $query->where('type', $request->input('type'));
         }
 
-        $payments = $query->orderBy('paid_at', 'desc')->get();
+        if ($request->input('status') === 'paid') {
+            $query->where('is_paid', true);
+        } elseif ($request->input('status') === 'unpaid') {
+            $query->where('is_paid', false);
+        }
+
+        // Bekleyenler önce (son ödeme yakın olan en üstte), sonra ödenenler (yeni olan üstte).
+        $payments = $query->orderBy('is_paid')
+            ->orderByRaw('CASE WHEN is_paid = 0 THEN due_date END ASC')
+            ->orderByDesc('paid_at')
+            ->orderByDesc('id')
+            ->get();
 
         return response()->json($payments);
     }
 
-    /**
-     * Store a newly created general payment in storage.
-     */
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'type' => 'required|string|in:kira,vergi,muhasebe,diger',
             'title' => 'required|string|max:255',
             'amount' => 'required|numeric|min:0.01|max:1000000',
-            'paid_at' => 'required|date',
+            'due_date' => 'required|date',
+            'repeat_monthly' => 'nullable|boolean',
             'description' => 'nullable|string|max:500',
         ]);
 
@@ -43,7 +56,10 @@ class GeneralPaymentController extends Controller
             'type' => $validated['type'],
             'title' => $validated['title'],
             'amount' => $validated['amount'],
-            'paid_at' => $validated['paid_at'],
+            'due_date' => $validated['due_date'],
+            'repeat_monthly' => $validated['repeat_monthly'] ?? false,
+            'is_paid' => false,
+            'paid_at' => null,
             'description' => $validated['description'] ?? null,
         ]);
 
@@ -51,13 +67,60 @@ class GeneralPaymentController extends Controller
     }
 
     /**
-     * Remove the specified general payment from storage.
+     * Ödendi olarak işaretle. from_safe: kasadaki nakitten ödendi, kasaya gider yazılır.
+     * Aylık tekrarlıysa bir sonraki ayın kaydı açılır ve cevapta `next` olarak döner.
      */
+    public function pay(Request $request, $id): JsonResponse
+    {
+        $payment = GeneralPayment::find($id);
+
+        if (! $payment) {
+            return response()->json(['message' => 'Ödeme kaydı bulunamadı'], 404);
+        }
+        if ($payment->is_paid) {
+            return response()->json(['message' => 'Bu ödeme zaten yapılmış.'], 422);
+        }
+
+        $validated = $request->validate([
+            'paid_at' => 'nullable|date',
+            'from_safe' => 'nullable|boolean',
+        ]);
+        $paidDate = $validated['paid_at'] ?? Carbon::today()->toDateString();
+
+        $next = DB::transaction(function () use ($payment, $paidDate, $validated) {
+            $payment->update(['is_paid' => true, 'paid_at' => $paidDate]);
+
+            if ($validated['from_safe'] ?? false) {
+                PayFromSafe::record((float) $payment->amount, $payment->title, $paidDate);
+            }
+
+            if (! $payment->repeat_monthly) {
+                return null;
+            }
+
+            return GeneralPayment::create([
+                'type' => $payment->type,
+                'title' => $payment->title,
+                'amount' => $payment->amount,
+                'due_date' => $payment->due_date->copy()->addMonthNoOverflow()->toDateString(),
+                'repeat_monthly' => true,
+                'is_paid' => false,
+                'description' => $payment->description,
+            ]);
+        });
+
+        return response()->json([
+            'message' => 'Ödendi olarak işaretlendi.',
+            'payment' => $payment->fresh(),
+            'next' => $next,
+        ]);
+    }
+
     public function destroy($id): JsonResponse
     {
         $payment = GeneralPayment::find($id);
 
-        if (!$payment) {
+        if (! $payment) {
             return response()->json(['message' => 'Ödeme kaydı bulunamadı'], 404);
         }
 
