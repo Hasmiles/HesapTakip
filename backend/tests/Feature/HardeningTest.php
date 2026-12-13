@@ -141,8 +141,8 @@ class HardeningTest extends TestCase
         $this->withHeaders($this->adminHeaders('GET', '/api/internal/admin/stats'))->get('/api/internal/admin/stats')
             ->assertOk()
             ->assertJsonPath('success', true)
-            ->assertJsonPath('data.cards.0.key', 'users')
-            ->assertJsonPath('data.cards.0.value', 1)
+            ->assertJsonPath('data.cards.5.key', 'customers')
+            ->assertJsonPath('data.cards.5.value', 1)
             ->assertJsonCount(7, 'data.series.points');
 
         // Aynı imza ikinci kez kullanılamaz (replay)

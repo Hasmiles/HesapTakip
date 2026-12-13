@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Bill;
+use App\Services\PayFromSafe;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Carbon\Carbon;
@@ -75,13 +76,25 @@ class BillController extends Controller
             return response()->json(['message' => 'Fatura bulunamadı'], 404);
         }
 
-        $validated = $request->validate(['paid_at' => 'nullable|date']);
+        if ($bill->is_paid) {
+            return response()->json(['message' => 'Bu fatura zaten ödenmiş.'], 422);
+        }
+
+        $validated = $request->validate([
+            'paid_at' => 'nullable|date',
+            'from_safe' => 'nullable|boolean',
+        ]);
         $paidDate = $validated['paid_at'] ?? Carbon::today()->toDateString();
 
         $bill->update([
             'is_paid' => true,
             'paid_at' => $paidDate,
         ]);
+
+        // Kasadaki nakitten ödendiyse kasaya gider olarak düşülür.
+        if ($validated['from_safe'] ?? false) {
+            PayFromSafe::record((float) $bill->amount, $bill->title, $paidDate);
+        }
 
         return response()->json([
             'message' => 'Fatura ödendi olarak işaretlendi.',

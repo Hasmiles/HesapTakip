@@ -45,10 +45,47 @@ class MonthlyReport
         return self::MONTHS[$month->month] . ' ' . $month->year;
     }
 
+    /** "2026-12-10" -> o haftanın pazartesisi; verilmezse bu hafta. */
+    public static function parseWeek(?string $date): Carbon
+    {
+        if ($date && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) && strtotime($date) !== false) {
+            return Carbon::parse($date)->startOfWeek(Carbon::MONDAY);
+        }
+
+        return Carbon::now()->startOfWeek(Carbon::MONDAY);
+    }
+
+    /** "8 – 14 Aralık 2026" ya da ay değişiyorsa "29 Aralık – 4 Ocak 2027" */
+    public static function weekLabel(Carbon $start): string
+    {
+        $end = $start->copy()->addDays(6);
+        $left = $start->month === $end->month
+            ? (string) $start->day
+            : $start->day . ' ' . self::MONTHS[$start->month] . ($start->year !== $end->year ? ' ' . $start->year : '');
+
+        return $left . ' – ' . $end->day . ' ' . self::MONTHS[$end->month] . ' ' . $end->year;
+    }
+
     public function build(Carbon $month): array
     {
         $start = $month->copy()->startOfMonth();
-        $end = $month->copy()->endOfMonth();
+
+        return $this->buildRange($start, $month->copy()->endOfMonth(), self::label($start)) + [
+            'month' => $start->format('Y-m'),
+        ];
+    }
+
+    public function buildWeek(Carbon $weekStart): array
+    {
+        $start = $weekStart->copy()->startOfDay();
+
+        return $this->buildRange($start, $start->copy()->addDays(6)->endOfDay(), self::weekLabel($start)) + [
+            'week_start' => $start->toDateString(),
+        ];
+    }
+
+    private function buildRange(Carbon $start, Carbon $end, string $label): array
+    {
         $range = [$start, $end];
 
         $paymentsByMethod = Payment::whereBetween('date', $range)
@@ -71,7 +108,7 @@ class MonthlyReport
         $billsPaid = round((float) Bill::where('is_paid', true)
             ->whereBetween('paid_at', [$start->toDateString(), $end->toDateString()])
             ->sum('amount'), 2);
-        $generalPayments = round((float) GeneralPayment::whereBetween('paid_at', [$start->toDateString(), $end->toDateString()])
+        $generalPayments = round((float) GeneralPayment::where('is_paid', true)->whereBetween('paid_at', [$start->toDateString(), $end->toDateString()])
             ->sum('amount'), 2);
 
         $materialPurchases = round((float) MaterialTransaction::where('type', 'purchase')
@@ -115,8 +152,7 @@ class MonthlyReport
         $totalIncome = round($customerPayments + $extraIncomes, 2);
 
         return [
-            'month' => $start->format('Y-m'),
-            'label' => self::label($start),
+            'label' => $label,
             'start_date' => $start->toDateString(),
             'end_date' => $end->toDateString(),
             'income' => [

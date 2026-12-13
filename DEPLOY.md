@@ -110,6 +110,20 @@ php artisan hesap:user kullaniciadi --name="Adın"
 
 Coolify'da uygulamanın **Terminal** sekmesinden çalıştırılır.
 
+### Başlangıç verisi: fiyat listesi ve defterdeki veresiyeler
+
+- Fiyat listesi: `backend/database/seeders/ProductSeeder.php`.
+- Veresiyeler: `backend/database/seeders/VeresiyeSeeder.php` içindeki listeye `['Ad Soyad', 'telefon ya da null', borç]` satırları yazılır, deploy edilir.
+- İkisi de tekrar çalıştırılabilir: var olan ürünün fiyatını ezmez, aynı adlı müşteriyi ikinci kez eklemez.
+- Terminal sekmesinde:
+
+```bash
+php artisan db:seed --class=ProductSeeder --force
+php artisan db:seed --class=VeresiyeSeeder --force
+```
+
+`DemoSeeder` örnek müşteri ve hareket ekler, canlıda **çalıştırma**.
+
 ## 6. Admin panele bağlama
 
 1. Anahtar üret: `php -r "echo bin2hex(random_bytes(32));"`
@@ -117,7 +131,7 @@ Coolify'da uygulamanın **Terminal** sekmesinden çalıştırılır.
 3. Aynı değeri **admin panelde** Projeler → Hesap → Düzenle → anahtar alanına gir
    (ya da panelin `.env` dosyasındaki `SEED_HESAP_SECRET` satırına yazıp `php artisan db:seed`).
 4. Panelde API adresi: `https://hesap.hasmiles.com`. "Kontrol et" → durum "Ayakta" olmalı.
-5. Panel kartları: aktif müşteri, bugünkü adisyon, bugünkü tahsilat, toplam alacak, son 7 gün adisyon grafiği.
+5. Panel kartları: bugünkü adisyon sayısı, bugün veresiye, bugün kasaya giren, bugünkü gider, müşterilerden alacak, aktif müşteri, ödemesi yaklaşan (5 gün içinde ya da gecikmiş fatura/kira/vergi). Grafik: son 7 gün satış (TL). Ana sayfa özetinde "müşteri · adisyon bugün · ödeme yaklaşıyor" yazar.
 6. Panelden açılan bakım modu ve IP engeli herkese açık API'ye uygulanır (`/api/internal/*` hariç).
 
 Canlı, staging ve local için **ayrı** anahtarlar kullan.

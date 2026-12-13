@@ -9,6 +9,7 @@ use App\Models\Expense;
 use App\Models\Income;
 use App\Models\Payment;
 use App\Models\Bill;
+use App\Models\GeneralPayment;
 use App\Models\MaterialAccount;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -66,8 +67,9 @@ class DashboardController extends Controller
 
         // 6. Pending bills & material liabilities
         $pendingBills = (float) Bill::where('is_paid', false)->sum('amount');
+        $pendingGeneral = (float) GeneralPayment::where('is_paid', false)->sum('amount');
         $materialDebt = (float) MaterialAccount::sum('balance');
-        $totalBusinessLiabilities = $pendingBills + $materialDebt;
+        $totalBusinessLiabilities = $pendingBills + $pendingGeneral + $materialDebt;
 
         return response()->json([
             'period' => $period,
@@ -82,6 +84,7 @@ class DashboardController extends Controller
             'debts_issued' => $debtsIssued,
             'total_customer_debt' => $totalCustomerDebt,
             'pending_bills' => $pendingBills,
+            'pending_general' => $pendingGeneral,
             'material_debt' => $materialDebt,
             'total_business_liabilities' => $totalBusinessLiabilities,
         ]);
