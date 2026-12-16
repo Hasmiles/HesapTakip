@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Services\SoldProducts;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -28,12 +29,10 @@ class ProductController extends Controller
             $query->where('products.name', 'like', '%' . mb_substr((string) $request->input('search'), 0, 100) . '%');
         }
 
-        $usage = DB::table('debt_items')
-            ->join('debts', 'debts.id', '=', 'debt_items.debt_id')
-            ->whereNull('debts.cancelled_at')
-            ->where('debts.date', '>=', Carbon::now()->subDays(30)->startOfDay())
-            ->groupBy('debt_items.product_id')
-            ->select('debt_items.product_id', DB::raw('SUM(debt_items.quantity) as usage_count'));
+        $usage = DB::query()
+            ->fromSub(SoldProducts::rows(Carbon::now()->subDays(30)->startOfDay()), 'sold')
+            ->groupBy('sold.product_id')
+            ->select('sold.product_id', DB::raw('SUM(sold.quantity) as usage_count'));
 
         $query->leftJoinSub($usage, 'product_usage', 'product_usage.product_id', '=', 'products.id')
             ->select('products.*', DB::raw('COALESCE(product_usage.usage_count, 0) as usage_count'));

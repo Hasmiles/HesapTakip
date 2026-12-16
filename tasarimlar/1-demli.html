@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Şablon 1 · Demli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap">
+<style>
+/*
+  DEMLİ: rengini demli çaydan alır.
+  - Demli çay kırmızısı (koyu) ana renk, bardaktaki ışık (altın) tek vurgu.
+  - Zemin düz beyaz porselen; kartlar yok, bölümler geniş boşlukla ayrılır.
+  - Akılda kalan tek şey: üstteki "tepsi". Günün kasası çay renginde yuvarlak bir tepside durur.
+  - 50 yaş: gövde yazısı 19px, rakamlar çok büyük, her dokunma alanı en az 60px.
+*/
+:root{
+  --tea:#6E1F0C;        /* demli çay */
+  --tea-2:#8E3515;      /* bardağın kenarı */
+  --glow:#E6A82A;       /* bardaktaki ışık */
+  --porcelain:#FFFFFF;
+  --steam:#F3EEEC;      /* buğu: giriş alanı, ayraç zemini */
+  --ink:#2B1610;        /* yazı */
+  --ink-2:#6F5A52;      /* ikincil yazı */
+  --green:#23703F;      /* para girdi */
+  --red:#B0281C;        /* borç, gider */
+  --f:"Lexend","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f);background:#E9E2DF;color:var(--ink);font-size:19px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.page-head{max-width:1180px;margin:0 auto;padding:40px 24px 8px}
+.page-head h1{font-size:34px;font-weight:700;color:var(--tea);letter-spacing:-.01em}
+.page-head p{max-width:64ch;color:var(--ink-2);margin-top:8px;font-size:17px}
+.page-head a{color:var(--tea)}
+.board{display:flex;flex-wrap:wrap;gap:36px;justify-content:center;padding:28px 16px 64px}
+.shot{display:flex;flex-direction:column;gap:12px;align-items:center}
+.shot figcaption{font-size:15px;color:var(--ink-2);max-width:360px;text-align:center}
+
+/* Telefon */
+.phone{width:380px;height:800px;background:var(--porcelain);border-radius:40px;overflow:hidden;position:relative;
+  box-shadow:0 0 0 10px #241310,0 30px 60px -20px rgba(50,15,5,.45);display:flex;flex-direction:column}
+.status{height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:14px;font-weight:500;flex:none}
+.status.on-tea{background:var(--tea);color:#F7E6DC}
+.screen{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.scroll{flex:1;overflow:hidden;padding-bottom:12px}
+
+/* Tepsi (ana ekranın başı) */
+.tray{background:var(--tea);color:#FFF5EE;padding:14px 22px 26px;border-radius:0 0 34px 34px;position:relative}
+.tray .day{font-size:17px;color:#E9C9BB}
+.tray .row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px}
+.tray .big{font-size:52px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.tray .big small{font-size:24px;font-weight:500;margin-left:4px}
+.tray .lbl{font-size:16px;color:#E9C9BB;margin-top:4px}
+.glass{width:46px;height:64px;flex:none}
+.tray .split{display:flex;gap:10px;margin-top:18px}
+.tray .split div{flex:1;background:rgba(255,255,255,.09);border-radius:16px;padding:10px 12px}
+.tray .split b{display:block;font-size:21px;font-weight:600}
+.tray .split span{font-size:14px;color:#E9C9BB}
+
+/* Büyük işlem tuşları */
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:20px 18px 6px}
+.act{height:76px;border-radius:20px;border:2px solid var(--tea);background:#fff;color:var(--tea);font:600 21px var(--f);
+  display:flex;align-items:center;justify-content:center;gap:10px}
+.act.main{grid-column:1 / -1;background:var(--tea);color:#fff;height:84px;font-size:24px}
+.act svg{width:26px;height:26px}
+
+.sec{font-size:17px;font-weight:600;color:var(--ink-2);padding:22px 22px 6px}
+.list{padding:0 18px}
+.item{display:flex;align-items:center;gap:14px;min-height:66px;border-bottom:1px solid var(--steam)}
+.item:last-child{border-bottom:0}
+.time{width:52px;font-size:16px;color:var(--ink-2);flex:none}
+.what{flex:1;min-width:0}
+.what b{display:block;font-weight:600;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.what span{font-size:15px;color:var(--ink-2)}
+.amt{font-weight:700;font-size:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.amt.in{color:var(--green)} .amt.out{color:var(--red)} .amt.due{color:var(--tea-2)}
+
+/* Alt menü */
+.nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--steam);padding:8px 6px 18px;background:#fff}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:15px;color:var(--ink-2);text-decoration:none;padding:6px 0;border-radius:14px}
+.nav a svg{width:28px;height:28px}
+.nav a.on{color:var(--tea);font-weight:600;background:var(--steam)}
+
+/* Üst başlık (alt ekranlar) */
+.top{display:flex;align-items:center;gap:12px;padding:10px 18px 6px;flex:none}
+.back{width:48px;height:48px;border-radius:50%;background:var(--steam);display:grid;place-items:center;flex:none}
+.top h2{font-size:25px;font-weight:700;color:var(--tea)}
+
+/* Yaz ekranı: ürün tuşları */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 18px}
+.prod{height:92px;border-radius:20px;background:var(--steam);padding:12px 14px;position:relative;display:flex;flex-direction:column;justify-content:space-between}
+.prod b{font-size:20px;font-weight:600;line-height:1.15}
+.prod.picked b{padding-right:42px}
+.prod span{font-size:17px;color:var(--ink-2)}
+.prod.picked{background:#fff;box-shadow:inset 0 0 0 3px var(--tea)}
+.prod .n{position:absolute;top:10px;right:10px;min-width:38px;height:38px;border-radius:19px;background:var(--tea);color:#fff;
+  font-weight:700;font-size:19px;display:grid;place-items:center;padding:0 8px}
+.minus{position:absolute;bottom:10px;right:10px;width:38px;height:38px;border-radius:50%;background:var(--steam);color:var(--tea);font-size:26px;font-weight:600;display:grid;place-items:center;line-height:1}
+.pay{flex:none;padding:12px 18px 20px;border-top:1px solid var(--steam);background:#fff}
+.pay .sum{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.pay .sum span{color:var(--ink-2);font-size:17px}
+.pay .sum b{font-size:34px;font-weight:700}
+.pay .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{height:68px;border-radius:20px;font:600 21px var(--f);border:0;display:flex;align-items:center;justify-content:center}
+.btn.cash{background:var(--green);color:#fff}
+.btn.tab{background:var(--tea);color:#fff}
+.btn.ghost{background:var(--steam);color:var(--tea)}
+.who{display:flex;gap:8px;padding:4px 18px 8px;flex-wrap:wrap}
+.chip{height:48px;padding:0 16px;border-radius:24px;background:var(--steam);font-size:17px;font-weight:500;display:flex;align-items:center}
+.chip.on{background:var(--tea);color:#fff}
+
+/* Gün sonu */
+.sheet{padding:6px 22px}
+.line{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--steam);font-size:19px}
+.line b{font-weight:700;font-variant-numeric:tabular-nums}
+.line.total{border-bottom:0;border-top:3px solid var(--tea);margin-top:4px;padding-top:16px}
+.line.total span{font-weight:600}
+.line.total b{font-size:30px;color:var(--tea)}
+.count{margin:10px 22px 0;background:var(--steam);border-radius:22px;padding:14px 18px}
+.count label{font-size:16px;color:var(--ink-2)}
+.count .inp{display:flex;justify-content:space-between;align-items:baseline}
+.count .inp b{font-size:34px;font-weight:700}
+.count .diff{font-size:17px;color:var(--red);font-weight:600}
+.note{margin:10px 22px 0;font-size:16px;line-height:1.4;color:var(--ink-2)}
+.note b{color:var(--ink)}
+.closebar{flex:none;padding:12px 18px 22px}
+.closebar .btn{width:100%;height:76px;background:var(--tea);color:#fff;font-size:23px}
+
+/* Defter */
+.search{margin:4px 18px 8px;height:58px;border-radius:29px;background:var(--steam);display:flex;align-items:center;gap:10px;padding:0 20px;color:var(--ink-2);font-size:18px}
+.owed{padding:4px 22px 10px}
+.owed span{font-size:16px;color:var(--ink-2)}
+.owed b{display:block;font-size:40px;font-weight:700;color:var(--tea);line-height:1.1}
+.avatar{width:48px;height:48px;border-radius:50%;background:var(--steam);color:var(--tea);font-weight:700;font-size:19px;display:grid;place-items:center;flex:none}
+.today-dot{font-size:15px;color:#9A5F00;font-weight:600}
+
+/* Giderler */
+.seg{display:grid;grid-template-columns:1fr 1fr;margin:4px 18px 6px;background:var(--steam);border-radius:20px;padding:5px}
+.seg span{height:52px;border-radius:16px;display:grid;place-items:center;font-size:19px;font-weight:500;color:var(--ink-2)}
+.seg span.on{background:#fff;color:var(--tea);font-weight:600;box-shadow:0 1px 3px rgba(60,20,10,.15)}
+.fixed{border-bottom:1px solid var(--steam);padding:14px 0}
+.fixed .r1{display:flex;justify-content:space-between;align-items:baseline}
+.fixed .r1 b{font-size:20px;font-weight:600}
+.fixed .r2{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.fixed .when{font-size:16px;color:var(--ink-2)}
+.fixed .when.soon{color:var(--red);font-weight:600}
+.paid-btn{height:50px;padding:0 20px;border-radius:25px;border:2px solid var(--tea);color:var(--tea);font:600 18px var(--f);background:#fff}
+.paid{font-size:16px;color:var(--green);font-weight:600}
+.add-line{margin:14px 18px 0;height:62px;border-radius:20px;border:2px dashed #CDB9B1;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:600;color:var(--tea)}
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <h1>Şablon 1: Demli</h1>
+  <p>Rengini demli çaydan alır. Günün kasası en üstte çay renginde bir tepside durur; altında üç büyük tuş: <b>Satış yaz</b>, <b>Gider</b>, <b>Tahsilat</b>. Akşam <b>Gün sonu</b> ile kasa sayılır, gün kapanır, veresiyeler deftere işlenir. <a href="index.html">Bütün şablonlar</a></p>
+</header>
+
+<main class="board">
+
+<!-- 1. BUGÜN -->
+<figure class="shot">
+<div class="phone">
+  <div class="status on-tea"><span>14:32</span><span>%78</span></div>
+  <div class="screen">
+    <div class="scroll">
+      <div class="tray">
+        <div class="day">Salı, 15 Aralık</div>
+        <div class="row">
+          <div>
+            <div class="big">2.330<small>TL</small></div>
+            <div class="lbl">Kasada şu an olması gereken</div>
+          </div>
+          <svg class="glass" viewBox="0 0 46 64" aria-hidden="true">
+            <path d="M10 6h26c0 9-7 14-7 22 0 7 9 11 9 22 0 5-4 7-15 7S8 55 8 50c0-11 9-15 9-22 0-8-7-13-7-22z" fill="none" stroke="#F3D9CC" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M12.6 18h20.8c-2 3.4-4.4 6.4-4.4 10 0 7 9 11 9 22 0 4-3.5 5.5-15 5.5S8 54 8 50c0-11 9-15 9-22 0-3.6-2.4-6.6-4.4-10z" fill="#E6A82A"/>
+            <ellipse cx="23" cy="61" rx="21" ry="2.6" fill="#F3D9CC"/>
+          </svg>
+        </div>
+        <div class="split">
+          <div><b>1.840</b><span>Peşin satış</span></div>
+          <div><b>1.265</b><span>Veresiye</span></div>
+          <div><b>410</b><span>Gider</span></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <div class="act main">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Satış yaz
+        </div>
+        <div class="act">Gider yaz</div>
+        <div class="act">Tahsilat al</div>
+      </div>
+
+      <div class="sec">Bugün yazılanlar</div>
+      <div class="list">
+        <div class="item"><span class="time">14:20</span><div class="what"><b>Berber Hüseyin</b><span>4 çay, 1 kaşarlı tost · veresiye</span></div><span class="amt due">140</span></div>
+        <div class="item"><span class="time">14:05</span><div class="what"><b>Peşin satış</b><span>3 çay, 2 simit</span></div><span class="amt in">95</span></div>
+        <div class="item"><span class="time">13:40</span><div class="what"><b>Emlakçı Murat ödedi</b><span>Tahsilat · nakit</span></div><span class="amt in">400</span></div>
+        <div class="item"><span class="time">12:10</span><div class="what"><b>Şeker</b><span>Gider</span></div><span class="amt out">−260</span></div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11l8-7 8 7v9H4z"/></svg>Bugün</a>
+      <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h11a2 2 0 012 2v16H6a2 2 0 01-2-2V5a2 2 0 012-2zM8 8h8M8 12h8"/></svg>Veresiye</a>
+      <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18v12H3zM3 11h18M7 15h4"/></svg>Giderler</a>
+      <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Rapor</a>
+    </nav>
+  </div>
+</div>
+<figcaption>Ana ekran. Uygulama açılınca bu gelir. Tepsideki rakam, sayınca kasada olması gereken para.</figcaption>
+</figure>
+
+<!-- 2. SATIŞ YAZ -->
+<figure class="shot">
+<div class="phone">
+  <div class="status"><span>14:33</span><span>%78</span></div>
+  <div class="screen">
+    <div class="top">
+      <div class="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6E1F0C" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <h2>Satış yaz</h2>
+    </div>
+    <div class="scroll">
+      <div class="grid">
+        <div class="prod picked"><b>Çay</b><span>15 TL</span><div class="n">4</div><div class="minus">−</div></div>
+        <div class="prod"><b>Türk kahvesi</b><span>50 TL</span></div>
+        <div class="prod picked"><b>Kaşarlı tost</b><span>80 TL</span><div class="n">1</div><div class="minus">−</div></div>
+        <div class="prod"><b>Karışık tost</b><span>85 TL</span></div>
+        <div class="prod"><b>Sucuklu tost</b><span>80 TL</span></div>
+        <div class="prod"><b>Simit</b><span>25 TL</span></div>
+        <div class="prod"><b>Ayran</b><span>15 TL</span></div>
+        <div class="prod"><b>Soda</b><span>15 TL</span></div>
+        <div class="prod"><b>Kola, gazoz</b><span>35 TL</span></div>
+        <div class="prod"><b>Poğaça</b><span>30 TL</span></div>
+      </div>
+    </div>
+    <div class="pay">
+      <div class="sum"><span>4 çay, 1 kaşarlı tost</span><b>140 TL</b></div>
+      <div class="two">
+        <button class="btn cash">Peşin aldım</button>
+        <button class="btn tab">Veresiye yaz</button>
+      </div>
+    </div>
+  </div>
+</div>
+<figcaption>Önce ürüne dokunulur (her dokunuş bir tane). Sonra para alındıysa <b>Peşin aldım</b>, alınmadıysa <b>Veresiye yaz</b>.</figcaption>
+</figure>
+
+<!-- 3. KİME YAZILSIN -->
+<figure class="shot">
+<div class="phone">
+  <div class="status"><span>14:33</span><span>%78</span></div>
+  <div class="screen">
+    <div class="top">
+      <div class="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6E1F0C" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <h2>Kime yazılsın?</h2>
+    </div>
+    <div class="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>İsim yaz</div>
+    <div class="sec" style="padding-top:8px">Bugün en çok yazılanlar</div>
+    <div class="who">
+      <span class="chip on">Berber Hüseyin</span><span class="chip">Eczane</span><span class="chip">Kuyumcu Ahmet</span><span class="chip">Noter</span>
+    </div>
+    <div class="scroll">
+      <div class="sec">Herkes</div>
+      <div class="list">
+        <div class="item"><div class="avatar">AU</div><div class="what"><b>Ayakkabıcı Ufuk</b><span>Borcu 320 TL</span></div></div>
+        <div class="item"><div class="avatar">BH</div><div class="what"><b>Berber Hüseyin</b><span>Borcu 1.180 TL</span></div></div>
+        <div class="item"><div class="avatar">E</div><div class="what"><b>Eczane</b><span>Borcu 645 TL</span></div></div>
+        <div class="item"><div class="avatar">EM</div><div class="what"><b>Emlakçı Murat</b><span>Borcu yok</span></div></div>
+        <div class="item"><div class="avatar">KA</div><div class="what"><b>Kuyumcu Ahmet</b><span>Borcu 2.090 TL</span></div></div>
+      </div>
+    </div>
+    <div class="pay">
+      <button class="btn tab" style="width:100%">Berber Hüseyin'e 140 TL yaz</button>
+    </div>
+  </div>
+</div>
+<figcaption>Veresiyede kişi seçilir. Gün içinde sık yazılanlar en üstte çıkar, aramaya gerek kalmaz.</figcaption>
+</figure>
+
+<!-- 4. GÜN SONU -->
+<figure class="shot">
+<div class="phone">
+  <div class="status"><span>21:04</span><span>%31</span></div>
+  <div class="screen">
+    <div class="top">
+      <div class="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6E1F0C" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <h2>Gün sonu</h2>
+    </div>
+    <div class="scroll">
+      <div class="sheet">
+        <div class="line"><span>Sabah kasada</span><b>500</b></div>
+        <div class="line"><span>Peşin satış</span><b style="color:var(--green)">+1.840</b></div>
+        <div class="line"><span>Veresiyeden gelen</span><b style="color:var(--green)">+400</b></div>
+        <div class="line"><span>Gün içi gider</span><b style="color:var(--red)">−410</b></div>
+        <div class="line total"><span>Kasada olmalı</span><b>2.330 TL</b></div>
+      </div>
+      <div class="count">
+        <label>Saydığın para</label>
+        <div class="inp"><b>2.300 TL</b><span class="diff">30 TL eksik</span></div>
+      </div>
+      <p class="note">Bugün <b>7 kişiye 1.265 TL</b> veresiye yazıldı. Günü kapatınca her biri kendi defterine eklenir.</p>
+      <p class="note">Bugünkü kazanç: <b>1.430 TL</b> (peşin satış eksi gider).</p>
+    </div>
+    <div class="closebar"><button class="btn">Günü kapat</button></div>
+  </div>
+</div>
+<figcaption>Akşam kasa sayılır, sayılan rakam yazılır, fark hemen görünür. Tek tuşla gün kapanır.</figcaption>
+</figure>
+
+<!-- 5. VERESİYE DEFTERİ -->
+<figure class="shot">
+<div class="phone">
+  <div class="status"><span>14:40</span><span>%77</span></div>
+  <div class="screen">
+    <div class="top"><h2 style="padding-left:4px">Veresiye defteri</h2></div>
+    <div class="owed"><span>Herkesin toplam borcu</span><b>18.460 TL</b></div>
+    <div class="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>İsim ara</div>
+    <div class="scroll">
+      <div class="list">
+        <div class="item"><div class="avatar">KA</div><div class="what"><b>Kuyumcu Ahmet</b><span class="today-dot">Bugün +170</span></div><span class="amt due">2.090</span></div>
+        <div class="item"><div class="avatar">N</div><div class="what"><b>Noter</b><span>Son ödeme 3 gün önce</span></div><span class="amt due">1.640</span></div>
+        <div class="item"><div class="avatar">BH</div><div class="what"><b>Berber Hüseyin</b><span class="today-dot">Bugün +140</span></div><span class="amt due">1.180</span></div>
+        <div class="item"><div class="avatar">E</div><div class="what"><b>Eczane</b><span class="today-dot">Bugün +145</span></div><span class="amt due">645</span></div>
+        <div class="item"><div class="avatar">AU</div><div class="what"><b>Ayakkabıcı Ufuk</b><span>Son ödeme 12 gün önce</span></div><span class="amt due">320</span></div>
+        <div class="item"><div class="avatar">EM</div><div class="what"><b>Emlakçı Murat</b><span>Bugün 400 ödedi</span></div><span class="amt" style="color:var(--ink-2)">0</span></div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11l8-7 8 7v9H4z"/></svg>Bugün</a>
+      <a class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h11a2 2 0 012 2v16H6a2 2 0 01-2-2V5a2 2 0 012-2zM8 8h8M8 12h8"/></svg>Veresiye</a>
+      <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18v12H3zM3 11h18M7 15h4"/></svg>Giderler</a>
+      <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Rapor</a>
+    </nav>
+  </div>
+</div>
+<figcaption>Herkesin borcu en çok olandan aza. Bugün yazılanlar altın renkle "Bugün +140" diye görünür.</figcaption>
+</figure>
+
+<!-- 6. GİDERLER -->
+<figure class="shot">
+<div class="phone">
+  <div class="status"><span>14:41</span><span>%77</span></div>
+  <div class="screen">
+    <div class="top"><h2 style="padding-left:4px">Giderler</h2></div>
+    <div class="seg"><span>Bugün</span><span class="on">Sabit</span></div>
+    <div class="scroll">
+      <div class="sheet">
+        <div class="fixed">
+          <div class="r1"><b>Dükkan kirası</b><b>12.000 TL</b></div>
+          <div class="r2"><span class="when soon">Her ayın 5'i · 10 gün gecikti</span><button class="paid-btn">Ödedim</button></div>
+        </div>
+        <div class="fixed">
+          <div class="r1"><b>Elektrik faturası</b><b>1.140 TL</b></div>
+          <div class="r2"><span class="when soon">Son gün yarın</span><button class="paid-btn">Ödedim</button></div>
+        </div>
+        <div class="fixed">
+          <div class="r1"><b>Muhasebeci</b><b>1.500 TL</b></div>
+          <div class="r2"><span class="when">Her ayın 20'si · 5 gün var</span><button class="paid-btn">Ödedim</button></div>
+        </div>
+        <div class="fixed">
+          <div class="r1"><b>Su faturası</b><b>380 TL</b></div>
+          <div class="r2"><span class="when">2 Aralık'ta ödendi</span><span class="paid">Ödendi</span></div>
+        </div>
+      </div>
+      <div class="add-line">+ Kira, fatura, vergi ekle</div>
+    </div>
+    <nav class="nav">
+      <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11l8-7 8 7v9H4z"/></svg>Bugün</a>
+      <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h11a2 2 0 012 2v16H6a2 2 0 01-2-2V5a2 2 0 012-2zM8 8h8M8 12h8"/></svg>Veresiye</a>
+      <a class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18v12H3zM3 11h18M7 15h4"/></svg>Giderler</a>
+      <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Rapor</a>
+    </nav>
+  </div>
+</div>
+<figcaption>Gün içi giderler (ekmek, şeker) "Bugün"de. Kira, fatura, vergi "Sabit"te; ödenene kadar her gün hatırlatılır.</figcaption>
+</figure>
+
+</main>
+</body>
+</html>

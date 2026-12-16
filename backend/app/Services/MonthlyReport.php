@@ -116,26 +116,11 @@ class MonthlyReport
         $materialPayments = round((float) MaterialTransaction::where('type', 'payment')
             ->whereBetween('date', $range)->sum('amount'), 2);
 
-        $topProducts = DB::table('debt_items')
-            ->join('debts', 'debts.id', '=', 'debt_items.debt_id')
-            ->leftJoin('products', 'products.id', '=', 'debt_items.product_id')
-            ->whereNull('debts.cancelled_at')
-            ->whereBetween('debts.date', $range)
-            ->groupBy('debt_items.product_id', 'products.name')
-            ->select(
-                'products.name',
-                DB::raw('SUM(debt_items.quantity) as quantity'),
-                DB::raw('SUM(debt_items.total_price) as revenue')
-            )
-            ->orderByDesc('quantity')
-            ->limit(10)
-            ->get()
-            ->map(fn ($row) => [
-                'name' => $row->name ?? 'Silinmiş Ürün',
-                'quantity' => (int) $row->quantity,
-                'revenue' => round((float) $row->revenue, 2),
-            ])
-            ->values();
+        $topProducts = SoldProducts::totals($start, $end, 10)->map(fn (array $p) => [
+            'name' => $p['name'],
+            'quantity' => $p['quantity'],
+            'revenue' => $p['total'],
+        ]);
 
         $topDebtors = Customer::where('balance', '>', 0)
             ->orderByDesc('balance')

@@ -8,6 +8,8 @@ use App\Models\Debt;
 use App\Models\Expense;
 use App\Models\Income;
 use App\Models\Payment;
+use App\Services\DayBook;
+use App\Services\SoldProducts;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Carbon\Carbon;
@@ -28,19 +30,10 @@ class SafeController extends Controller
         $endOfTargetDay = $targetDate->copy()->endOfDay();
 
         // 1. Check if an explicit Opening Cash (Güne Başlama Parası) was set for this date
-        $dailySafe = DailySafe::where('date', $dateString)->first();
+        $dailySafe = DayBook::forDate($targetDate);
 
-        if ($dailySafe) {
-            $openingBalance = (float) $dailySafe->opening_balance;
-            $hasExplicitOpening = true;
-        } else {
-            // Fallback: Calculate carry-over balance from all previous days
-            $prevPayments = Payment::where('date', '<', $startOfTargetDay)->sum('amount');
-            $prevIncomes = Income::where('date', '<', $startOfTargetDay)->sum('amount');
-            $prevExpenses = Expense::where('date', '<', $startOfTargetDay)->sum('amount');
-            $openingBalance = (float) (($prevPayments + $prevIncomes) - $prevExpenses);
-            $hasExplicitOpening = false;
-        }
+        // Elle yazılmadıysa son bilinen kasadan devreder
+        [$openingBalance, $hasExplicitOpening] = DayBook::opening($targetDate);
 
         // 2. Daily Customer Collections (Payments)
         $dailyPaymentsQuery = Payment::with('customer')
@@ -96,21 +89,7 @@ class SafeController extends Controller
         $dayRange = [$startOfTargetDay, $endOfTargetDay];
         $debtsIssued = (float) Debt::whereBetween('date', $dayRange)->sum('total_amount');
         $debtCount = Debt::whereBetween('date', $dayRange)->count();
-        $soldProducts = DB::table('debt_items')
-            ->join('debts', 'debts.id', '=', 'debt_items.debt_id')
-            ->leftJoin('products', 'products.id', '=', 'debt_items.product_id')
-            ->whereNull('debts.cancelled_at')
-            ->whereBetween('debts.date', $dayRange)
-            ->groupBy('debt_items.product_id', 'products.name')
-            ->select('products.name', DB::raw('SUM(debt_items.quantity) as quantity'), DB::raw('SUM(debt_items.total_price) as total'))
-            ->orderByDesc('quantity')
-            ->get()
-            ->map(fn ($row) => [
-                'name' => $row->name ?? 'Silinmiş ürün',
-                'quantity' => (int) $row->quantity,
-                'total' => round((float) $row->total, 2),
-            ])
-            ->values();
+        $soldProducts = SoldProducts::totals($startOfTargetDay, $endOfTargetDay);
         $paymentsByMethod = Payment::whereBetween('date', $dayRange)
             ->select('payment_method', DB::raw('SUM(amount) as total'))
             ->groupBy('payment_method')
@@ -156,15 +135,13 @@ class SafeController extends Controller
             'notes' => 'nullable|string|max:255',
         ]);
 
-        $targetDate = isset($validated['date']) ? Carbon::parse($validated['date'])->toDateString() : Carbon::today()->toDateString();
+        $targetDate = isset($validated['date']) ? Carbon::parse($validated['date']) : Carbon::today();
 
-        $dailySafe = DailySafe::updateOrCreate(
-            ['date' => $targetDate],
-            [
-                'opening_balance' => $validated['opening_balance'],
-                'notes' => $validated['notes'] ?? null,
-            ]
-        );
+        $dailySafe = DayBook::forDate($targetDate) ?? new DailySafe(['date' => $targetDate->toDateString()]);
+        $dailySafe->fill([
+            'opening_balance' => $validated['opening_balance'],
+            'notes' => $validated['notes'] ?? null,
+        ])->save();
 
         return response()->json([
             'message' => 'Güne başlama kasası başarıyla kaydedildi.',

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Expense;
 use App\Models\GeneralPayment;
 use App\Services\PayFromSafe;
 use Carbon\Carbon;
@@ -91,14 +92,15 @@ class GeneralPaymentController extends Controller
             $payment->update(['is_paid' => true, 'paid_at' => $paidDate]);
 
             if ($validated['from_safe'] ?? false) {
-                PayFromSafe::record((float) $payment->amount, $payment->title, $paidDate);
+                $expense = PayFromSafe::record((float) $payment->amount, $payment->title, $paidDate);
+                $payment->update(['expense_id' => $expense->id]);
             }
 
             if (! $payment->repeat_monthly) {
                 return null;
             }
 
-            return GeneralPayment::create([
+            $next = GeneralPayment::create([
                 'type' => $payment->type,
                 'title' => $payment->title,
                 'amount' => $payment->amount,
@@ -107,6 +109,9 @@ class GeneralPaymentController extends Controller
                 'is_paid' => false,
                 'description' => $payment->description,
             ]);
+            $payment->update(['next_payment_id' => $next->id]);
+
+            return $next;
         });
 
         return response()->json([
@@ -114,6 +119,29 @@ class GeneralPaymentController extends Controller
             'payment' => $payment->fresh(),
             'next' => $next,
         ]);
+    }
+
+    /** "Ödedim" geri alınır: kasadan düşülen gider ve açılan sonraki ay da silinir. */
+    public function unpay($id): JsonResponse
+    {
+        $payment = GeneralPayment::where('is_paid', true)->find($id);
+
+        if (! $payment) {
+            return response()->json(['message' => 'Ödenmiş kayıt bulunamadı'], 404);
+        }
+
+        $next = $payment->next_payment_id ? GeneralPayment::find($payment->next_payment_id) : null;
+        if ($next?->is_paid) {
+            return response()->json(['message' => 'Sonraki ay da ödenmiş. Önce onu geri alın.'], 422);
+        }
+
+        DB::transaction(function () use ($payment, $next) {
+            Expense::whereKey($payment->expense_id)->delete();
+            $next?->delete();
+            $payment->update(['is_paid' => false, 'paid_at' => null, 'expense_id' => null, 'next_payment_id' => null]);
+        });
+
+        return response()->json($payment);
     }
 
     public function destroy($id): JsonResponse

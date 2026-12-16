@@ -23,6 +23,8 @@ class GeneralPayment extends Model
         'repeat_monthly',
         'paid_at',
         'description',
+        'expense_id',
+        'next_payment_id',
     ];
 
     protected $casts = [

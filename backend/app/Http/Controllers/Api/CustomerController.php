@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Debt;
 use App\Models\Payment;
+use App\Services\DayBook;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -34,7 +35,11 @@ class CustomerController extends Controller
             });
         }
 
-        return response()->json($query->orderBy('name')->get());
+        $pending = DayBook::pendingDebts();
+
+        return response()->json($query->orderBy('name')->get()->map(
+            fn (Customer $c) => $c->toArray() + DayBook::split((float) $c->balance, $pending[$c->id] ?? 0.0)
+        ));
     }
 
     public function store(Request $request): JsonResponse
@@ -60,7 +65,9 @@ class CustomerController extends Controller
             return response()->json(['message' => 'Müşteri bulunamadı.'], 404);
         }
 
-        return response()->json($customer);
+        $pending = DayBook::pendingDebts()[$customer->id] ?? 0.0;
+
+        return response()->json($customer->toArray() + DayBook::split((float) $customer->balance, $pending));
     }
 
     public function update(Request $request, $id): JsonResponse

@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Bill;
+use App\Models\Expense;
 use App\Services\PayFromSafe;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class BillController extends Controller
 {
@@ -93,13 +95,31 @@ class BillController extends Controller
 
         // Kasadaki nakitten ödendiyse kasaya gider olarak düşülür.
         if ($validated['from_safe'] ?? false) {
-            PayFromSafe::record((float) $bill->amount, $bill->title, $paidDate);
+            $expense = PayFromSafe::record((float) $bill->amount, $bill->title, $paidDate);
+            $bill->update(['expense_id' => $expense->id]);
         }
 
         return response()->json([
             'message' => 'Fatura ödendi olarak işaretlendi.',
             'bill' => $bill
         ]);
+    }
+
+    /** "Ödedim" geri alınır; kasadan düşüldüyse o gider de silinir. */
+    public function unpay($id): JsonResponse
+    {
+        $bill = Bill::where('is_paid', true)->find($id);
+
+        if (!$bill) {
+            return response()->json(['message' => 'Ödenmiş fatura bulunamadı'], 404);
+        }
+
+        DB::transaction(function () use ($bill) {
+            Expense::whereKey($bill->expense_id)->delete();
+            $bill->update(['is_paid' => false, 'paid_at' => null, 'expense_id' => null]);
+        });
+
+        return response()->json($bill);
     }
 
     /**

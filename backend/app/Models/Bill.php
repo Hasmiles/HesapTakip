@@ -16,6 +16,7 @@ class Bill extends Model
         'due_date',
         'is_paid',
         'paid_at',
+        'expense_id',
     ];
 
     protected $casts = [

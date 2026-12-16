@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BillController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\DayController;
 use App\Http\Controllers\Api\DebtController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\GeneralPaymentController;
@@ -84,6 +85,11 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::post('expenses', [ExpenseController::class, 'store']);
     Route::delete('expenses/{id}', [ExpenseController::class, 'destroy']);
 
+    // Günün defteri: peşin satış, özet, günü kapatma
+    Route::post('sales', [DayController::class, 'sale']);
+    Route::get('day', [DayController::class, 'show']);
+    Route::post('day/close', [DayController::class, 'close']);
+
     // Kasa
     Route::get('safe/status', [SafeController::class, 'getStatus']);
     Route::post('safe/opening', [SafeController::class, 'setOpening']);
@@ -97,6 +103,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::get('bills', [BillController::class, 'index']);
     Route::post('bills', [BillController::class, 'store']);
     Route::put('bills/{id}/pay', [BillController::class, 'pay']);
+    Route::put('bills/{id}/unpay', [BillController::class, 'unpay']);
     Route::delete('bills/{id}', [BillController::class, 'destroy']);
 
     // Son ödemesi gelen her şey (fatura, kira, vergi): bildirimler için
@@ -114,6 +121,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::get('general-payments', [GeneralPaymentController::class, 'index']);
     Route::post('general-payments', [GeneralPaymentController::class, 'store']);
     Route::put('general-payments/{id}/pay', [GeneralPaymentController::class, 'pay']);
+    Route::put('general-payments/{id}/unpay', [GeneralPaymentController::class, 'unpay']);
     Route::delete('general-payments/{id}', [GeneralPaymentController::class, 'destroy']);
 
     // Raporlar
